@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вахта — адміністрування</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/admin.js"></script>
+<script defer src="/static/vendor/alpine-3.14.9.min.js"></script>
+<style>[x-cloak]{display:none!important}</style>
+</head>
+<body x-data="adminPanel()" x-init="init()">
+<header class="top">
+  <h1>⚙ Адміністрування</h1>
+  <div style="flex:1"></div>
+  <a href="/"><button>← До табло</button></a>
+  <button x-show="auth" @click="logout()">Вийти</button>
+</header>
+
+<!-- Вхід -->
+<main x-show="!auth" x-cloak style="max-width:380px; margin:3rem auto">
+  <div class="card">
+    <h2 style="margin-top:0">Вхід адміністратора</h2>
+    <label>Логін</label><input x-model="login.user" @keydown.enter="doLogin()">
+    <label>Пароль</label><input type="password" x-model="login.pass" @keydown.enter="doLogin()">
+    <div class="actions"><button class="btn-primary" @click="doLogin()">Увійти</button></div>
+  </div>
+</main>
+
+<template x-if="auth">
+<div>
+<nav class="tabs">
+  <button :class="tab === 'tags' && 'active'" @click="tab = 'tags'">Реєстрація міток</button>
+  <button :class="tab === 'users' && 'active'" @click="tab = 'users'">Працівники</button>
+  <button :class="tab === 'rooms' && 'active'" @click="tab = 'rooms'">Аудиторії</button>
+</nav>
+<main>
+  <!-- Реєстрація міток -->
+  <section class="panel" x-show="tab === 'tags'">
+    <div class="row">
+      <div class="card">
+        <h3 style="margin-top:0">Нова мітка</h3>
+        <p class="muted">Прикладіть невідому мітку до термінала — UID підставиться автоматично.</p>
+        <label>UID</label>
+        <div style="display:flex; gap:.5rem">
+          <input x-model="tag.uid" placeholder="04A1B2C3D4E5F6" style="font-family:monospace">
+          <button @click="pullUnknown()" title="Взяти останній невідомий UID з термінала">⟲ З термінала</button>
+        </div>
+        <label>Тип</label>
+        <div class="chips">
+          <button :class="tag.kind === 'card' && 'on'" @click="tag.kind = 'card'">Перепустка</button>
+          <button :class="tag.kind === 'sticker' && 'on'" @click="tag.kind = 'sticker'">Наліпка на телефон</button>
+          <button :class="tag.kind === 'key' && 'on'" @click="tag.kind = 'key'">Брелок ключа</button>
+        </div>
+        <template x-if="tag.kind !== 'key'">
+          <div><label>Працівник</label>
+            <select x-model="tag.user_id"><option value="">— оберіть —</option>
+              <template x-for="u in users.filter(u => u.is_active)" :key="u.id"><option :value="u.id" x-text="u.full_name"></option></template>
+            </select></div>
+        </template>
+        <template x-if="tag.kind === 'key'">
+          <div class="row">
+            <div><label>Аудиторія</label>
+              <select x-model="tag.room_id"><option value="">— оберіть —</option>
+                <template x-for="r in rooms.filter(r => r.is_active)" :key="r.id"><option :value="r.id" x-text="r.room_number"></option></template>
+              </select></div>
+            <div style="max-width:120px"><label>Комплект №</label><input type="number" min="1" x-model.number="tag.copy_number"></div>
+          </div>
+        </template>
+        <div class="actions"><button class="btn-primary" @click="registerTag()">Зареєструвати</button></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Заблокувати втрачену мітку</h3>
+        <label>UID</label>
+        <input x-model="blockUid" placeholder="UID" style="font-family:monospace">
+        <div class="actions"><button class="btn-red" @click="deactivate(blockUid)">Заблокувати</button></div>
+      </div>
+    </div>
+    <h3>Усі мітки</h3>
+    <table>
+      <thead><tr><th>UID</th><th>Тип</th><th>Власник / аудиторія</th><th>Стан</th><th></th></tr></thead>
+      <tbody>
+        <template x-for="t in tags" :key="t.kind + t.id">
+          <tr :style="!t.is_active && 'opacity:.5'">
+            <td style="font-family:monospace" x-text="t.uid"></td>
+            <td x-text="t.kind === 'key' ? 'Брелок' : (t.tag_type === 'sticker' ? 'Наліпка' : 'Перепустка')"></td>
+            <td x-text="t.kind === 'key' ? ('Ауд. ' + roomName(t.room_id) + ', компл. ' + t.copy_number) : userName(t.user_id)"></td>
+            <td x-text="t.is_active ? 'Активна' : 'Заблокована'"></td>
+            <td style="text-align:right"><button class="btn-small btn-red" x-show="t.is_active" @click="deactivate(t.uid)">Заблокувати</button></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Працівники -->
+  <section class="panel" x-show="tab === 'users'">
+    <div class="card" style="margin-bottom:1rem">
+      <h3 style="margin-top:0" x-text="userForm.id ? 'Редагування працівника' : 'Новий працівник'"></h3>
+      <div class="row">
+        <div><label>ПІБ</label><input x-model="userForm.full_name" @input="autoShort()"></div>
+        <div><label>Коротко для дисплея (≤30)</label><input maxlength="30" x-model="userForm.short_name"></div>
+        <div><label>Підрозділ</label><input x-model="userForm.department"></div>
+        <div><label>Телефон</label><input x-model="userForm.phone"></div>
+      </div>
+      <div class="actions">
+        <button x-show="userForm.id" @click="resetUser()">Скасувати</button>
+        <button class="btn-primary" @click="saveUser()">Зберегти</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>ПІБ</th><th>Дисплей</th><th>Підрозділ</th><th>Телефон</th><th></th></tr></thead>
+      <tbody>
+        <template x-for="u in users" :key="u.id">
+          <tr :style="!u.is_active && 'opacity:.5'">
+            <td x-text="u.full_name"></td><td x-text="u.short_name"></td>
+            <td x-text="u.department || ''"></td><td x-text="u.phone || ''"></td>
+            <td style="text-align:right; white-space:nowrap">
+              <button class="btn-small" @click="editUser(u)">Змінити</button>
+              <button class="btn-small btn-red" x-show="u.is_active" @click="archiveUser(u)">Архівувати</button>
+              <button class="btn-small" x-show="!u.is_active" @click="restoreUser(u)">Відновити</button>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Аудиторії -->
+  <section class="panel" x-show="tab === 'rooms'">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="row">
+        <div><label>Номер аудиторії</label><input x-model="roomForm.room_number" @keydown.enter="saveRoom()"></div>
+        <div><label>Корпус</label><input x-model="roomForm.building" @keydown.enter="saveRoom()"></div>
+      </div>
+      <div class="actions"><button class="btn-primary" @click="saveRoom()">Додати</button></div>
+    </div>
+    <table>
+      <thead><tr><th>Аудиторія</th><th>Корпус</th><th>Брелоків</th><th></th></tr></thead>
+      <tbody>
+        <template x-for="r in rooms" :key="r.id">
+          <tr :style="!r.is_active && 'opacity:.5'">
+            <td><b x-text="r.room_number"></b></td><td x-text="r.building || ''"></td>
+            <td x-text="tags.filter(t => t.kind === 'key' && t.room_id === r.id && t.is_active).length"></td>
+            <td style="text-align:right">
+              <button class="btn-small btn-red" x-show="r.is_active" @click="setRoomActive(r, false)">Архівувати</button>
+              <button class="btn-small" x-show="!r.is_active" @click="setRoomActive(r, true)">Відновити</button>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </section>
+</main>
+</div>
+</template>
+
+<div class="toast" x-show="toast.text" x-transition :class="toast.ok ? 'ok' : 'err'" x-text="toast.text"></div>
+</body>
+</html>

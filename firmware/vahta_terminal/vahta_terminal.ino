@@ -41,7 +41,7 @@ const uint32_t DEBOUNCE_MS        = 2500;   // захист від повтор�
 const uint32_t RESULT_SHOW_MS     = 3000;   // скільки тримати результат на екрані
 const uint32_t HEALTH_INTERVAL_MS = 10000;  // пінг сервера для онлайн-статусу
 const uint32_t WIFI_RETRY_MS      = 5000;
-const uint16_t HTTP_TIMEOUT_MS    = 3000;
+const uint16_t HTTP_TIMEOUT_MS    = 6000;   // із запасом на TLS-рукостискання до сервера в інтернеті
 
 Adafruit_PN532 nfc(PIN_PN532_SCK, PIN_PN532_MISO, PIN_PN532_MOSI, PIN_PN532_SS);
 U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(U8G2_R0, /* reset=*/U8X8_PIN_NONE);

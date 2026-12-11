@@ -30,6 +30,12 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 python simulate_terminal.py 04A1B2C3D4E501 04F00000000000   # перепустка, потім брелок 101
 ```
 
+### Сервер в інтернеті (Oracle Cloud)
+
+Покрокова інструкція для початківців: [docs/deploy-oracle-cloud.md](docs/deploy-oracle-cloud.md).
+Скрипт [`deploy/install.sh`](deploy/install.sh) встановлює все на Ubuntu автоматично: systemd-сервіс,
+HTTPS через Caddy, паролі на табло й адмін-панель, брандмауер, щоденні резервні копії.
+
 ### Налаштування (змінні оточення)
 
 | Змінна | За замовчуванням | Призначення |

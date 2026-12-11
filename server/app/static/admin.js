@@ -8,7 +8,8 @@ function adminPanel() {
     users: [], rooms: [], tags: [], devices: [],
     tag: { uid: "", kind: "card", user_id: "", room_id: "", copy_number: 1 },
     blockUid: "",
-    userForm: {}, roomForm: { id: null, room_number: "", floor: "", note: "" },
+    userForm: {}, roomForm: { id: null, room_number: "", floor: "", note: "", restricted: false, agp_allowed: true, allowed_user_ids: [] },
+    allowQuery: "",
     toast: { text: "", ok: true },
 
     async init() {
@@ -92,7 +93,7 @@ function adminPanel() {
     },
 
     // ----- працівники -----
-    resetUser() { this.userForm = { id: null, full_name: "", short_name: "", department: "", phone: "", _autoShort: true }; },
+    resetUser() { this.userForm = { id: null, full_name: "", short_name: "", department: "", phone: "", category: "staff", _autoShort: true }; },
     autoShort() {
       // «Коваленко Ігор Петрович» -> «Коваленко І.П.»
       if (!this.userForm._autoShort) return;
@@ -120,15 +121,21 @@ function adminPanel() {
     },
 
     // ----- аудиторії -----
-    resetRoom(floor = "") { this.roomForm = { id: null, room_number: "", floor, note: "" }; },
+    resetRoom(floor = "") {
+      this.roomForm = { id: null, room_number: "", floor, note: "", restricted: false, agp_allowed: true, allowed_user_ids: [] };
+      this.allowQuery = "";
+    },
     editRoom(r) {
-      this.roomForm = { id: r.id, _orig: r.room_number, room_number: r.room_number, floor: r.floor || "", note: r.note || "" };
+      this.roomForm = { id: r.id, _orig: r.room_number, room_number: r.room_number, floor: r.floor || "", note: r.note || "",
+        restricted: r.restricted, agp_allowed: r.agp_allowed, allowed_user_ids: [...r.allowed_user_ids] };
+      this.allowQuery = "";
       this.$refs.roomCard.scrollIntoView({ behavior: "smooth", block: "center" });
       this.$nextTick(() => this.$refs.roomNum.focus());
     },
     async saveRoom() {
       const f = this.roomForm;
-      const body = { room_number: f.room_number.trim(), floor: f.floor.trim() || null, note: f.note.trim() || null };
+      const body = { room_number: f.room_number.trim(), floor: f.floor.trim() || null, note: f.note.trim() || null,
+        restricted: f.restricted, agp_allowed: f.agp_allowed, allowed_user_ids: f.allowed_user_ids };
       if (!body.room_number) return;
       try {
         if (f.id) await this.call(`/api/rooms/${f.id}`, { method: "PATCH", body });
@@ -143,6 +150,13 @@ function adminPanel() {
       this.rooms = await this.call("/api/rooms?include_inactive=true");
     },
 
+    get allowMatches() {
+      const q = this.allowQuery.trim().toLowerCase();
+      if (q.length < 2) return [];
+      return this.users.filter((u) => u.is_active && !this.roomForm.allowed_user_ids.includes(u.id) &&
+        u.full_name.toLowerCase().includes(q)).slice(0, 8);
+    },
+    addAllowed(u) { this.roomForm.allowed_user_ids = [...this.roomForm.allowed_user_ids, u.id]; this.allowQuery = ""; },
     userName(id) { return (this.users.find((u) => u.id === id) || {}).full_name || "—"; },
     roomName(id) { return (this.rooms.find((r) => r.id === id) || {}).room_number || "—"; },
     notify(text, ok = true) {

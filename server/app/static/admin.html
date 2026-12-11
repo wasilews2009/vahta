@@ -110,6 +110,11 @@
         <div><label>Коротко для дисплея (≤30)</label><input maxlength="30" x-model="userForm.short_name"></div>
         <div><label>Підрозділ</label><input x-model="userForm.department"></div>
         <div><label>Телефон</label><input x-model="userForm.phone"></div>
+        <div><label>Категорія</label>
+          <select x-model="userForm.category">
+            <option value="staff">Працівник</option>
+            <option value="agp">АГП — адміністративно-господарський персонал</option>
+          </select></div>
       </div>
       <div class="actions">
         <button x-show="userForm.id" @click="resetUser()">Скасувати</button>
@@ -117,12 +122,13 @@
       </div>
     </div>
     <table>
-      <thead><tr><th>ПІБ</th><th>Дисплей</th><th>Підрозділ</th><th>Телефон</th><th></th></tr></thead>
+      <thead><tr><th>ПІБ</th><th>Дисплей</th><th>Підрозділ</th><th>Телефон</th><th>Категорія</th><th></th></tr></thead>
       <tbody>
         <template x-for="u in users" :key="u.id">
           <tr :style="!u.is_active && 'opacity:.5'">
             <td x-text="u.full_name"></td><td x-text="u.short_name"></td>
             <td x-text="u.department || ''"></td><td x-text="u.phone || ''"></td>
+            <td><span class="badge" :class="u.category === 'agp' ? 'badge-agp' : 'badge-nfc'" x-text="u.category === 'agp' ? 'АГП' : 'Працівник'"></span></td>
             <td style="text-align:right; white-space:nowrap">
               <button class="btn-small" @click="editUser(u)">Змінити</button>
               <button class="btn-small btn-red" x-show="u.is_active" @click="archiveUser(u)">Архівувати</button>
@@ -144,18 +150,44 @@
       </div>
       <label>Примітка (що є в аудиторії)</label>
       <textarea rows="2" maxlength="1000" x-model="roomForm.note" placeholder="Напр.: комп'ютерний клас, 20 ПК, проєктор; ключ від шафи в столі"></textarea>
+      <div class="access-box">
+        <label class="switch"><input type="checkbox" x-model="roomForm.agp_allowed"><span></span>
+          Дозволено видавати ключ АГП <span class="muted">(прибиральниці, електрики, майстри…)</span></label>
+        <label class="switch"><input type="checkbox" x-model="roomForm.restricted"><span></span>
+          🔒 Обмежений доступ <span class="muted">— ключ лише працівникам з переліку</span></label>
+        <div x-show="roomForm.restricted" x-transition>
+          <div class="chips" style="margin:.4rem 0">
+            <template x-for="id in roomForm.allowed_user_ids" :key="id">
+              <button type="button" class="on" @click="roomForm.allowed_user_ids = roomForm.allowed_user_ids.filter(x => x !== id)" :title="'Прибрати'">
+                <span x-text="userName(id)"></span> ✕</button>
+            </template>
+            <span class="muted" x-show="!roomForm.allowed_user_ids.length">Перелік порожній — ключ не отримає ніхто, крім АГП (якщо дозволено)</span>
+          </div>
+          <input x-model="allowQuery" placeholder="Додати працівника: 2–3 літери прізвища…" @keydown.enter.prevent="allowMatches[0] && addAllowed(allowMatches[0])">
+          <div class="suggest" x-show="allowMatches.length">
+            <template x-for="u in allowMatches" :key="u.id">
+              <div @click="addAllowed(u)"><span x-text="u.full_name"></span> <span class="muted" x-text="u.department || ''"></span></div>
+            </template>
+          </div>
+        </div>
+      </div>
       <div class="actions">
         <button class="btn-ghost" x-show="roomForm.id" @click="resetRoom()">Скасувати</button>
         <button class="btn-primary" :disabled="!roomForm.room_number.trim()" @click="saveRoom()" x-text="roomForm.id ? 'Зберегти' : 'Додати'"></button>
       </div>
     </div>
     <table>
-      <thead><tr><th>Аудиторія</th><th>Поверх</th><th>Примітка</th><th>Брелоків</th><th></th></tr></thead>
+      <thead><tr><th>Аудиторія</th><th>Поверх</th><th>Примітка</th><th>Доступ</th><th>Брелоків</th><th></th></tr></thead>
       <tbody>
         <template x-for="r in rooms" :key="r.id">
           <tr :style="!r.is_active && 'opacity:.5'" :class="roomForm.id === r.id && 'editing'">
             <td><b x-text="r.room_number"></b></td><td x-text="r.floor || ''"></td>
             <td class="note-cell" x-text="r.note || ''" :title="r.note || ''"></td>
+            <td style="white-space:nowrap">
+              <span class="badge badge-lock" x-show="r.restricted" :title="r.allowed_user_ids.map(id => userName(id)).join('\n') || 'перелік порожній'"
+                    x-text="'🔒 ' + r.allowed_user_ids.length"></span>
+              <span class="badge" :class="r.agp_allowed ? 'badge-agp' : 'badge-void'" x-text="r.agp_allowed ? 'АГП ✓' : 'АГП ✕'"></span>
+            </td>
             <td x-text="tags.filter(t => t.kind === 'key' && t.room_id === r.id && t.is_active).length"></td>
             <td style="text-align:right; white-space:nowrap">
               <button class="btn-small" @click="editRoom(r)">Змінити</button>

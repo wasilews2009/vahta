@@ -9,7 +9,7 @@ class ScanIn(BaseModel):
 
 
 class ScanOut(BaseModel):
-    status: Literal["wait_key", "issued", "returned", "need_user", "unknown", "blocked", "error"]
+    status: Literal["wait_key", "issued", "returned", "need_user", "unknown", "blocked", "denied", "error"]
     line1: str
     line2: str
 
@@ -33,6 +33,7 @@ class UserIn(BaseModel):
     short_name: str = Field(min_length=1, max_length=30)
     department: str | None = None
     phone: str | None = None
+    category: Literal["staff", "agp"] = "staff"
     is_active: bool = True
 
 
@@ -41,6 +42,7 @@ class UserPatch(BaseModel):
     short_name: str | None = Field(default=None, min_length=1, max_length=30)
     department: str | None = None
     phone: str | None = None
+    category: Literal["staff", "agp"] | None = None
     is_active: bool | None = None
 
 
@@ -53,6 +55,9 @@ class RoomIn(BaseModel):
     room_number: str = Field(min_length=1, max_length=30)
     floor: str | None = Field(default=None, max_length=100)
     note: str | None = Field(default=None, max_length=1000)
+    restricted: bool = False
+    agp_allowed: bool = True
+    allowed_user_ids: list[int] = []
     is_active: bool = True
 
 
@@ -60,6 +65,9 @@ class RoomPatch(BaseModel):
     room_number: str | None = Field(default=None, min_length=1, max_length=30)
     floor: str | None = Field(default=None, max_length=100)
     note: str | None = Field(default=None, max_length=1000)
+    restricted: bool | None = None
+    agp_allowed: bool | None = None
+    allowed_user_ids: list[int] | None = None
     is_active: bool | None = None
 
 

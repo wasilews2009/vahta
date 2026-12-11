@@ -164,7 +164,7 @@
             <template x-for="(r, idx) in b.rooms" :key="r.id">
               <div class="tile" :class="[tileState(r), flash[r.room_number] && 'flash-' + flash[r.room_number]]" :style="`--i:${idx}`"
                    @click="tileClick(r)" :title="tileTitle(r)">
-                <span class="ico" x-text="tileState(r) === 'overdue' ? '⏰' : (r.state === 'available' ? '🔑' : '')"></span>
+                <span class="ico" x-text="tileState(r) === 'overdue' ? '⏰' : (r.restricted ? '🔒' : (r.state === 'available' ? '🔑' : ''))"></span>
                 <div class="num" :class="r.room_number.length > 5 && 'long'" x-text="r.room_number"></div>
                 <template x-if="r.state === 'available'"><small x-text="r.copies_total > 1 ? `на вахті ${r.copies_available}/${r.copies_total}` : 'на вахті'"></small></template>
                 <template x-for="i in r.issued" :key="i.id"><small x-text="i.short_name"></small></template>
@@ -255,15 +255,24 @@
 <!-- Модальне вікно ручної видачі -->
 <div class="modal-bg" x-show="issue.open" x-cloak @keydown.escape.window="issue.open = false" @click.self="issue.open = false">
   <div class="modal">
-    <h2>Ручна видача ключа</h2>
-    <label>Аудиторія</label>
-    <select x-model="issue.room_id">
-      <option value="">— оберіть —</option>
-      <template x-for="r in grid.filter(r => r.state === 'available')" :key="r.id">
-        <option :value="r.id" x-text="r.room_number + (r.floor ? ' (' + r.floor + ' пов.)' : '')"></option>
+    <h2>Ручна видача ключів</h2>
+    <label>Аудиторії <span class="muted">(можна обрати кілька — один працівник може взяти будь-яку кількість ключів)</span></label>
+    <div class="chips" style="margin-bottom:.4rem" x-show="issue.room_ids.length">
+      <template x-for="id in issue.room_ids" :key="id">
+        <button type="button" class="on" :class="issue.user && denyReason(roomById(id), issue.user) && 'deny'"
+                :title="(issue.user && denyReason(roomById(id), issue.user)) || roomById(id)?.note || 'Прибрати'"
+                @click="issue.room_ids = issue.room_ids.filter(x => x !== id)">
+          <span x-text="(roomById(id)?.restricted ? '🔒 ' : '') + 'ауд. ' + (roomById(id)?.room_number || id)"></span> ✕</button>
+      </template>
+    </div>
+    <select x-model="issue.pick" @change="if (issue.pick && !issue.room_ids.includes(issue.pick)) issue.room_ids = [...issue.room_ids, issue.pick]; issue.pick = ''">
+      <option value="" x-text="issue.room_ids.length ? '＋ додати ще аудиторію…' : '— оберіть аудиторію —'"></option>
+      <template x-for="r in grid.filter(r => r.state === 'available' && !issue.room_ids.includes(String(r.id)))" :key="r.id">
+        <option :value="r.id" x-text="(r.restricted ? '🔒 ' : '') + r.room_number + (r.floor ? ' (' + r.floor + ' пов.)' : '') + (r.note ? ' — ' + r.note.slice(0, 40) : '')"></option>
       </template>
     </select>
     <div class="room-note" x-show="issueRoomNote" x-text="'ℹ ' + issueRoomNote"></div>
+    <div class="room-note deny" x-show="issueDenied.length" x-text="'⛔ Немає доступу: ' + issueDenied.join('; ')"></div>
     <label>Працівник (2–3 літери прізвища)</label>
     <input x-ref="userInput" x-model="issue.query" @input.debounce.150ms="searchUsers()" placeholder="Прізвище…"
            @keydown.arrow-down.prevent="issue.sel = Math.min(issue.sel + 1, issue.found.length - 1)"
@@ -284,7 +293,8 @@
     <input x-model="issue.comment" placeholder="Необов'язково">
     <div class="actions">
       <button class="btn-ghost" @click="issue.open = false">Скасувати</button>
-      <button class="btn-primary" :disabled="!issue.user || !issue.room_id" @click="submitIssue()">Видати</button>
+      <button class="btn-primary" :disabled="!issue.user || !issue.room_ids.length || issueDenied.length > 0" @click="submitIssue()"
+              x-text="issue.room_ids.length > 1 ? `Видати ${issue.room_ids.length} ${plural(issue.room_ids.length, 'ключ', 'ключі', 'ключів')}` : 'Видати'"></button>
     </div>
   </div>
 </div>

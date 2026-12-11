@@ -54,6 +54,16 @@ class Database:
                 # 2026-12: примітка до аудиторії
                 if "note" not in cols:
                     conn.execute(text("ALTER TABLE rooms ADD COLUMN note TEXT"))
+                # 2026-12: права доступу до ключів
+                if "restricted" not in cols:
+                    conn.execute(text("ALTER TABLE rooms ADD COLUMN restricted BOOLEAN NOT NULL DEFAULT FALSE"))
+                if "agp_allowed" not in cols:
+                    conn.execute(text("ALTER TABLE rooms ADD COLUMN agp_allowed BOOLEAN NOT NULL DEFAULT TRUE"))
+        if "users" in insp.get_table_names():
+            ucols = {c["name"] for c in insp.get_columns("users")}
+            if "category" not in ucols:
+                with self.engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN category VARCHAR(16) NOT NULL DEFAULT 'staff'"))
 
     def session(self) -> Iterator[Session]:
         db = self.SessionLocal()

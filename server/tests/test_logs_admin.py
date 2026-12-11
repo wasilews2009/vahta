@@ -50,3 +50,21 @@ def test_room_crud(client):
     client.delete(f"/api/rooms/{rid}", auth=ADMIN)
     assert client.get("/api/rooms").json() == []
     assert len(client.get("/api/rooms", params={"include_inactive": True}).json()) == 1
+
+
+def test_room_edit_number_floor_note(client, seeded):
+    rid = client.post("/api/rooms", auth=ADMIN, json={"room_number": "401", "floor": "4"}).json()["id"]
+    r = client.patch(
+        f"/api/rooms/{rid}", auth=ADMIN,
+        json={"room_number": "401а", "floor": "5", "note": "Комп'ютерний клас, проєктор"},
+    ).json()
+    assert (r["room_number"], r["floor"], r["note"]) == ("401а", "5", "Комп'ютерний клас, проєктор")
+    status = {x["id"]: x for x in client.get("/api/rooms/status").json()}
+    assert status[rid]["note"] == "Комп'ютерний клас, проєктор"
+    # очищення поверху й примітки
+    r = client.patch(f"/api/rooms/{rid}", auth=ADMIN, json={"floor": None, "note": None}).json()
+    assert r["floor"] is None and r["note"] is None
+    # дубль номера -> 409
+    assert client.patch(f"/api/rooms/{rid}", auth=ADMIN, json={"room_number": "101"}).status_code == 409
+    # без авторизації -> 401
+    assert client.patch(f"/api/rooms/{rid}", json={"note": "x"}).status_code == 401

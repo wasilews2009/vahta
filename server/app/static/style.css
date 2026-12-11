@@ -107,6 +107,9 @@ tr.overdue td { background: var(--red-bg); }
 .logo-card { background: #fff; border-radius: var(--radius); padding: .9rem 1.2rem; display: flex; justify-content: center; }
 .logo-card img { max-width: 100%; height: 64px; object-fit: contain; }
 [x-cloak] { display: none !important; }
+textarea { resize: vertical; min-height: 2.6em; }
+td.note-cell { color: var(--muted); font-size: .85rem; max-width: 420px; white-space: pre-line; }
+tr.editing td { background: rgba(232, 69, 44, .12); }
 
 /* ================= ТАБЛО ================= */
 .clock { display: flex; flex-direction: column; align-items: center; line-height: 1.05; margin: 0 auto; }
@@ -205,6 +208,8 @@ tr.overdue td { background: var(--red-bg); }
 .tile .num { font-size: 1.85rem; font-weight: 800; overflow-wrap: anywhere; line-height: 1.05; text-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
 .tile .num.long { font-size: 1.2rem; }
 .tile small { font-size: .78rem; opacity: .92; }
+.tile .tile-note { font-size: .7rem; opacity: .8; line-height: 1.2; margin-top: .1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.room-note { margin-top: .5rem; padding: .5em .8em; border-radius: 10px; background: rgba(230, 238, 243, .07); color: var(--muted); font-size: .85rem; white-space: pre-line; }
 .tile .copies { display: flex; justify-content: center; gap: 4px; margin-top: .15rem; }
 .tile .copies i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .95); }
 .tile .copies i.out { background: rgba(255, 255, 255, .3); }

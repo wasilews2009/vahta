@@ -149,6 +149,7 @@ def rooms_status(db: Session = Depends(get_db), settings: Settings = Depends(get
                 "id": room.id,
                 "room_number": room.room_number,
                 "floor": room.floor,
+                "note": room.note,
                 "copies_total": len(tags),
                 "copies_available": len(tags) - len(issued),
                 "issued": issued,

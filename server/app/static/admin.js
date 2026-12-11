@@ -8,7 +8,7 @@ function adminPanel() {
     users: [], rooms: [], tags: [], devices: [],
     tag: { uid: "", kind: "card", user_id: "", room_id: "", copy_number: 1 },
     blockUid: "",
-    userForm: {}, roomForm: { room_number: "", floor: "" },
+    userForm: {}, roomForm: { id: null, room_number: "", floor: "", note: "" },
     toast: { text: "", ok: true },
 
     async init() {
@@ -120,10 +120,21 @@ function adminPanel() {
     },
 
     // ----- аудиторії -----
+    resetRoom(floor = "") { this.roomForm = { id: null, room_number: "", floor, note: "" }; },
+    editRoom(r) {
+      this.roomForm = { id: r.id, _orig: r.room_number, room_number: r.room_number, floor: r.floor || "", note: r.note || "" };
+      this.$refs.roomCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      this.$nextTick(() => this.$refs.roomNum.focus());
+    },
     async saveRoom() {
+      const f = this.roomForm;
+      const body = { room_number: f.room_number.trim(), floor: f.floor.trim() || null, note: f.note.trim() || null };
+      if (!body.room_number) return;
       try {
-        await this.call("/api/rooms", { method: "POST", body: { room_number: this.roomForm.room_number.trim(), floor: this.roomForm.floor || null } });
-        this.roomForm = { room_number: "", floor: this.roomForm.floor };
+        if (f.id) await this.call(`/api/rooms/${f.id}`, { method: "PATCH", body });
+        else await this.call("/api/rooms", { method: "POST", body });
+        this.notify(f.id ? `Аудиторію ${body.room_number} збережено` : `Аудиторію ${body.room_number} додано`);
+        this.resetRoom(f.id ? "" : f.floor);
         this.rooms = await this.call("/api/rooms?include_inactive=true");
       } catch (e) { this.notify(e.message, false); }
     },

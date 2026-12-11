@@ -155,7 +155,7 @@
           </template>
         </div>
         <div class="grow"></div>
-        <div class="search"><input x-ref="search" x-model="q" placeholder="Аудиторія або прізвище…  /" @keydown.escape="q = ''; $el.blur()"></div>
+        <div class="search"><input x-ref="search" x-model="q" placeholder="Аудиторія, ПІБ, примітка…  /" @keydown.escape="q = ''; $el.blur()"></div>
       </div>
       <template x-for="b in gridGroups" :key="b.name">
         <div>
@@ -169,6 +169,7 @@
                 <template x-if="r.state === 'available'"><small x-text="r.copies_total > 1 ? `на вахті ${r.copies_available}/${r.copies_total}` : 'на вахті'"></small></template>
                 <template x-for="i in r.issued" :key="i.id"><small x-text="i.short_name"></small></template>
                 <template x-if="r.state === 'no_keys'"><small>немає брелока</small></template>
+                <small class="tile-note" x-show="r.note" x-text="r.note"></small>
                 <div class="copies" x-show="r.copies_total > 1">
                   <template x-for="n in r.copies_total"><i :class="n > r.copies_available && 'out'"></i></template>
                 </div>
@@ -262,6 +263,7 @@
         <option :value="r.id" x-text="r.room_number + (r.floor ? ' (' + r.floor + ' пов.)' : '')"></option>
       </template>
     </select>
+    <div class="room-note" x-show="issueRoomNote" x-text="'ℹ ' + issueRoomNote"></div>
     <label>Працівник (2–3 літери прізвища)</label>
     <input x-ref="userInput" x-model="issue.query" @input.debounce.150ms="searchUsers()" placeholder="Прізвище…"
            @keydown.arrow-down.prevent="issue.sel = Math.min(issue.sel + 1, issue.found.length - 1)"

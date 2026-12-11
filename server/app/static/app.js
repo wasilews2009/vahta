@@ -166,9 +166,14 @@ function dashboard() {
     },
     tileState(r) { return r.issued.some((i) => i.overdue) ? "overdue" : r.state; },
     tileTitle(r) {
-      if (r.state === "no_keys") return "Для аудиторії не зареєстровано брелок";
-      if (r.state === "available") return "Натисніть, щоб видати ключ вручну";
-      return r.issued.map((i) => `${i.full_name}, з ${this.fmtTime(i.issued_at)}`).join("\n") + "\nНатисніть, щоб оформити повернення";
+      const note = r.note ? `${r.note}\n\n` : "";
+      if (r.state === "no_keys") return note + "Для аудиторії не зареєстровано брелок";
+      if (r.state === "available") return note + "Натисніть, щоб видати ключ вручну";
+      return note + r.issued.map((i) => `${i.full_name}, з ${this.fmtTime(i.issued_at)}`).join("\n") + "\nНатисніть, щоб оформити повернення";
+    },
+    get issueRoomNote() {
+      const r = this.grid.find((x) => String(x.id) === String(this.issue.room_id));
+      return (r && r.note) || "";
     },
     matches(r, f) {
       const st = this.tileState(r);
@@ -181,7 +186,7 @@ function dashboard() {
     get gridGroups() {
       const q = this.q.trim().toLowerCase();
       const rooms = this.grid.filter((r) => this.matches(r, this.filter) && (!q ||
-        r.room_number.toLowerCase().includes(q) || r.issued.some((i) => (i.full_name || "").toLowerCase().includes(q))));
+        r.room_number.toLowerCase().includes(q) || (r.note || "").toLowerCase().includes(q) || r.issued.some((i) => (i.full_name || "").toLowerCase().includes(q))));
       const groups = new Map();
       for (const r of rooms) {
         const b = r.floor || "";

@@ -47,10 +47,13 @@ class Database:
         insp = inspect(self.engine)
         if "rooms" in insp.get_table_names():
             cols = {c["name"] for c in insp.get_columns("rooms")}
-            # 2026-12: «Корпус» аудиторії замінено на «Поверх»
-            if "building" in cols and "floor" not in cols:
-                with self.engine.begin() as conn:
+            with self.engine.begin() as conn:
+                # 2026-12: «Корпус» аудиторії замінено на «Поверх»
+                if "building" in cols and "floor" not in cols:
                     conn.execute(text("ALTER TABLE rooms RENAME COLUMN building TO floor"))
+                # 2026-12: примітка до аудиторії
+                if "note" not in cols:
+                    conn.execute(text("ALTER TABLE rooms ADD COLUMN note TEXT"))
 
     def session(self) -> Iterator[Session]:
         db = self.SessionLocal()

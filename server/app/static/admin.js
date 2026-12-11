@@ -8,7 +8,7 @@ function adminPanel() {
     users: [], rooms: [], tags: [], devices: [],
     tag: { uid: "", kind: "card", user_id: "", room_id: "", copy_number: 1 },
     blockUid: "",
-    userForm: {}, roomForm: { room_number: "", building: "" },
+    userForm: {}, roomForm: { room_number: "", floor: "" },
     toast: { text: "", ok: true },
 
     async init() {
@@ -122,8 +122,8 @@ function adminPanel() {
     // ----- аудиторії -----
     async saveRoom() {
       try {
-        await this.call("/api/rooms", { method: "POST", body: { room_number: this.roomForm.room_number.trim(), building: this.roomForm.building || null } });
-        this.roomForm = { room_number: "", building: this.roomForm.building };
+        await this.call("/api/rooms", { method: "POST", body: { room_number: this.roomForm.room_number.trim(), floor: this.roomForm.floor || null } });
+        this.roomForm = { room_number: "", floor: this.roomForm.floor };
         this.rooms = await this.call("/api/rooms?include_inactive=true");
       } catch (e) { this.notify(e.message, false); }
     },

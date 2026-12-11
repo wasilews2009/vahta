@@ -20,7 +20,7 @@ with db_.SessionLocal() as db:
         u.tags.append(UserTag(uid=uid, tag_type="card"))
         db.add(u)
     for i, num in enumerate(["101", "102", "103", "201", "202", "203", "301", "302", "Лаб-1", "Спортзал"]):
-        r = Room(room_number=num, building="1")
+        r = Room(room_number=num, floor=num[0] if num[0].isdigit() else "1")
         r.key_tags.append(KeyTag(uid=f"04F00000000{i:03d}", copy_number=1))
         db.add(r)
     db.commit()

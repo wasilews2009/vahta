@@ -191,9 +191,9 @@ tr.overdue td { background: var(--red-bg); }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: fadeIn .35s var(--ease); }
 
 /* сітка аудиторій */
-.building-h { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 .6rem; color: var(--muted); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
-.building-h:first-child { margin-top: 0; }
-.building-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+.floor-h { display: flex; align-items: center; gap: .6rem; margin: 1rem 0 .6rem; color: var(--muted); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+.floor-h:first-child { margin-top: 0; }
+.floor-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; }
 .tile { --c: var(--green); background-color: var(--c); --mx: 50%; --my: 50%; position: relative; overflow: hidden; border-radius: 16px; padding: .85rem .7rem; text-align: center; cursor: pointer;
   min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: .25rem; color: #fff;

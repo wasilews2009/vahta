@@ -39,7 +39,7 @@ class Room(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     room_number: Mapped[str] = mapped_column(String(30), unique=True)
-    building: Mapped[str | None] = mapped_column(String(100))
+    floor: Mapped[str | None] = mapped_column(String(100))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)  # архівування, п. 4.3
 
     key_tags: Mapped[list["KeyTag"]] = relationship(back_populates="room")

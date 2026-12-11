@@ -206,7 +206,7 @@ def log_to_dict(entry: KeyLog, settings: Settings, now: datetime | None = None) 
         "key_tag_id": entry.key_tag_id,
         "room_id": room.id,
         "room_number": room.room_number,
-        "building": room.building,
+        "floor": room.floor,
         "copy_number": entry.key_tag.copy_number,
         "user_id": entry.user_id,
         "full_name": entry.user.full_name,

@@ -76,7 +76,7 @@ def logs(
 
 EXPORT_COLUMNS = [
     ("Аудиторія", "room_number"),
-    ("Корпус", "building"),
+    ("Поверх", "floor"),
     ("Комплект", "copy_number"),
     ("ПІБ", "full_name"),
     ("Підрозділ", "department"),

@@ -27,6 +27,13 @@ function dashboard() {
     issue: { open: false, room_id: "", query: "", found: [], sel: 0, user: null, reason: "", comment: "" },
     ret: { open: false, entry: null, comment: "" },
     toast: { text: "", ok: true },
+    // табло: інтерактив і анімації
+    waitTotal: 0, filter: "all", q: "", flash: {}, spot: null, feed: [], slider: { left: 4, width: 0 },
+    sound: localStorage.getItem("vahta.sound") === "1",
+    filters: [
+      { id: "all", label: "Усі" }, { id: "available", label: "На вахті" },
+      { id: "issued", label: "Видані" }, { id: "overdue", label: "Прострочені" },
+    ],
 
     async init() {
       await Promise.all([this.loadActive(), this.loadGrid(), this.loadDirectories(), this.loadDevices()]);
@@ -34,6 +41,7 @@ function dashboard() {
       setInterval(() => { this.now = Date.now(); this.tickWaiting(); }, 1000);
       setInterval(() => this.loadDevices(), 10000);
       setInterval(() => this.loadActive(), 60000); // оновлення тривалості/прострочення
+      window.addEventListener("resize", () => this.updateSlider());
     },
 
     connectWs() {
@@ -47,22 +55,30 @@ function dashboard() {
     onEvent({ event, data }) {
       if (event === "wait_key") {
         this.waiting = data;
+        this.waitTotal = 0;
         this.tickWaiting();
+        this.beep([660]);
       } else if (event === "issued") {
-        if (data.session_expires_at && this.waiting) this.waiting.expires_at = data.session_expires_at;
+        if (data.session_expires_at && this.waiting) { this.waiting.expires_at = data.session_expires_at; this.waitTotal = 0; }
         this.lastEvent = `ВИДАНО: ауд. ${data.room_number} — ${data.short_name}`;
+        this.announce("issued", "🔑", "Видано", data.room_number, data.short_name || data.full_name);
         this.refresh();
       } else if (event === "returned") {
         this.lastEvent = `ПОВЕРНУТО: ауд. ${data.room_number} (${data.short_name})`;
+        this.announce("returned", "✅", "Повернуто", data.room_number, data.short_name || data.full_name);
         this.refresh();
       } else if (event === "voided") {
         this.lastEvent = `Анульовано видачу: ауд. ${data.room_number}`;
+        this.announce("void", "↺", "Анульовано", data.room_number, data.short_name || "");
         this.refresh();
       } else if (event === "unknown_tag") {
         this.lastEvent = `Невідома мітка: ${data.uid}`;
+        this.announce("warn", "❓", "Невідома мітка", "?", data.uid);
       } else if (event === "blocked_tag") {
         this.lastEvent = `Заблокована мітка: ${data.uid}`;
+        this.announce("warn", "⛔", "Заблокована мітка", "⛔", data.uid);
       } else if (event === "device_online") {
+        this.pushFeed("device", "📡", `Термінал ${data.device_id}`, "на зв'язку");
         this.loadDevices();
       }
     },
@@ -70,6 +86,7 @@ function dashboard() {
     tickWaiting() {
       if (!this.waiting) return;
       this.waitLeft = Math.max(0, Math.round((Date.parse(this.waiting.expires_at) - Date.now()) / 1000));
+      if (this.waitLeft > this.waitTotal) this.waitTotal = this.waitLeft;
       if (this.waitLeft <= 0) this.waiting = null;
     },
 
@@ -128,6 +145,130 @@ function dashboard() {
         this.notify(`Видачу ауд. ${e.room_number} анульовано`);
         this.refresh();
       } catch (err) { this.notify(err.message, false); }
+    },
+
+    // ----- табло: обчислювані дані -----
+    get clock() {
+      const d = new Date(this.now);
+      return { h: pad(d.getHours()), m: pad(d.getMinutes()), s: pad(d.getSeconds()),
+        date: d.toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase()) };
+    },
+    get stats() {
+      let total = 0, free = 0;
+      for (const r of this.grid) { total += r.copies_total; free += r.copies_available; }
+      const late = this.active.filter((e) => e.overdue).length;
+      return { total, free, out: this.active.length, late, pct: total ? Math.round((free / total) * 100) : 0 };
+    },
+    get buildings() { return [...new Set(this.grid.map((r) => r.building).filter(Boolean))]; },
+    tileState(r) { return r.issued.some((i) => i.overdue) ? "overdue" : r.state; },
+    tileTitle(r) {
+      if (r.state === "no_keys") return "Для аудиторії не зареєстровано брелок";
+      if (r.state === "available") return "Натисніть, щоб видати ключ вручну";
+      return r.issued.map((i) => `${i.full_name}, з ${this.fmtTime(i.issued_at)}`).join("\n") + "\nНатисніть, щоб оформити повернення";
+    },
+    matches(r, f) {
+      const st = this.tileState(r);
+      if (f === "available") return r.state === "available";
+      if (f === "issued") return r.issued.length > 0;
+      if (f === "overdue") return st === "overdue";
+      return true;
+    },
+    countBy(f) { return this.grid.filter((r) => this.matches(r, f)).length; },
+    get gridGroups() {
+      const q = this.q.trim().toLowerCase();
+      const rooms = this.grid.filter((r) => this.matches(r, this.filter) && (!q ||
+        r.room_number.toLowerCase().includes(q) || r.issued.some((i) => (i.full_name || "").toLowerCase().includes(q))));
+      const groups = new Map();
+      for (const r of rooms) {
+        const b = r.building || "";
+        if (!groups.has(b)) groups.set(b, []);
+        groups.get(b).push(r);
+      }
+      return [...groups].map(([name, rooms]) => ({ name, rooms }));
+    },
+
+    // ----- табло: взаємодія -----
+    setTab(t) {
+      this.tab = t;
+      if (t === "grid") this.loadGrid();
+      if (t === "log") this.loadLogs();
+    },
+    showGrid(f) { this.filter = f; this.setTab("grid"); },
+    updateSlider() {
+      const btn = this.$refs.seg && this.$refs.seg.querySelector(`[data-tab="${this.tab}"]`);
+      if (btn) this.slider = { left: btn.offsetLeft, width: btn.offsetWidth };
+    },
+    hotkey(e) {
+      const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || this.issue.open || this.ret.open) return;
+      const k = e.key.toLowerCase();
+      if (k === "1") this.setTab("active");
+      else if (k === "2") this.setTab("grid");
+      else if (k === "3") this.setTab("log");
+      else if (k === "n" || k === "т") { e.preventDefault(); this.openIssue(); }
+      else if (k === "f" || k === "а") this.toggleFullscreen();
+      else if (k === "/" || k === ".") { e.preventDefault(); this.setTab("grid"); this.$nextTick(() => this.$refs.search.focus()); }
+    },
+    toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    },
+    spotlight(e) {
+      const t = e.target.closest && e.target.closest(".tile");
+      if (!t) return;
+      const b = t.getBoundingClientRect();
+      t.style.setProperty("--mx", `${e.clientX - b.left}px`);
+      t.style.setProperty("--my", `${e.clientY - b.top}px`);
+    },
+    // плавний відлік чисел у лічильниках
+    countTo(el, to) {
+      const from = Number(el.dataset.v || 0);
+      el.dataset.v = to;
+      if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = to; return; }
+      const t0 = performance.now(), dur = 700;
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(from + (to - from) * ease);
+        if (p < 1 && Number(el.dataset.v) === to) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    pushFeed(kind, icon, title, sub) {
+      const d = new Date();
+      this.feed = [{ id: d.getTime() + Math.random(), kind, icon, title, sub, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` },
+        ...this.feed].slice(0, 30);
+    },
+    announce(kind, icon, title, room, name) {
+      const isRoom = kind === "issued" || kind === "returned" || kind === "void";
+      this.pushFeed(kind, icon, isRoom ? `${title}: ауд. ${room}` : title, name || "");
+      this.spot = { kind, title, room, name };
+      clearTimeout(this._spot);
+      this._spot = setTimeout(() => (this.spot = null), 4000);
+      if (isRoom) {
+        this.flash = { ...this.flash, [room]: kind === "void" ? "returned" : kind };
+        setTimeout(() => { const f = { ...this.flash }; delete f[room]; this.flash = f; }, 2600);
+      }
+      this.beep(kind === "issued" ? [523, 784] : kind === "returned" ? [784, 523] : [220, 180]);
+    },
+    toggleSound() {
+      this.sound = !this.sound;
+      localStorage.setItem("vahta.sound", this.sound ? "1" : "0");
+      if (this.sound) this.beep([523, 659, 784]);
+    },
+    beep(freqs) {
+      if (!this.sound) return;
+      try {
+        this._ac = this._ac || new (window.AudioContext || window.webkitAudioContext)();
+        const ac = this._ac;
+        freqs.forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.2);
+        });
+      } catch (_) {}
     },
 
     tileClick(r) {

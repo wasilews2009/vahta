@@ -136,21 +136,29 @@
 
   <!-- Аудиторії -->
   <section class="panel" x-show="tab === 'rooms'">
-    <div class="card" style="margin-bottom:1rem">
+    <div class="card" style="margin-bottom:1rem" x-ref="roomCard">
+      <h3 style="margin-top:0" x-text="roomForm.id ? `Редагування аудиторії ${roomForm._orig}` : 'Нова аудиторія'"></h3>
       <div class="row">
-        <div><label>Номер аудиторії</label><input x-model="roomForm.room_number" @keydown.enter="saveRoom()"></div>
-        <div><label>Поверх</label><input x-model="roomForm.floor" @keydown.enter="saveRoom()"></div>
+        <div><label>Номер аудиторії</label><input x-ref="roomNum" maxlength="30" x-model="roomForm.room_number" @keydown.enter="saveRoom()"></div>
+        <div><label>Поверх</label><input maxlength="100" x-model="roomForm.floor" @keydown.enter="saveRoom()"></div>
       </div>
-      <div class="actions"><button class="btn-primary" @click="saveRoom()">Додати</button></div>
+      <label>Примітка (що є в аудиторії)</label>
+      <textarea rows="2" maxlength="1000" x-model="roomForm.note" placeholder="Напр.: комп'ютерний клас, 20 ПК, проєктор; ключ від шафи в столі"></textarea>
+      <div class="actions">
+        <button class="btn-ghost" x-show="roomForm.id" @click="resetRoom()">Скасувати</button>
+        <button class="btn-primary" :disabled="!roomForm.room_number.trim()" @click="saveRoom()" x-text="roomForm.id ? 'Зберегти' : 'Додати'"></button>
+      </div>
     </div>
     <table>
-      <thead><tr><th>Аудиторія</th><th>Поверх</th><th>Брелоків</th><th></th></tr></thead>
+      <thead><tr><th>Аудиторія</th><th>Поверх</th><th>Примітка</th><th>Брелоків</th><th></th></tr></thead>
       <tbody>
         <template x-for="r in rooms" :key="r.id">
-          <tr :style="!r.is_active && 'opacity:.5'">
+          <tr :style="!r.is_active && 'opacity:.5'" :class="roomForm.id === r.id && 'editing'">
             <td><b x-text="r.room_number"></b></td><td x-text="r.floor || ''"></td>
+            <td class="note-cell" x-text="r.note || ''" :title="r.note || ''"></td>
             <td x-text="tags.filter(t => t.kind === 'key' && t.room_id === r.id && t.is_active).length"></td>
-            <td style="text-align:right">
+            <td style="text-align:right; white-space:nowrap">
+              <button class="btn-small" @click="editRoom(r)">Змінити</button>
               <button class="btn-small btn-red" x-show="r.is_active" @click="setRoomActive(r, false)">Архівувати</button>
               <button class="btn-small" x-show="!r.is_active" @click="setRoomActive(r, true)">Відновити</button>
             </td>

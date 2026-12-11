@@ -21,7 +21,7 @@ def test_building_column_renamed_to_floor(tmp_path):
     db.create_all()  # повторний запуск нічого не ламає
 
     cols = {c["name"] for c in inspect(db.engine).get_columns("rooms")}
-    assert "floor" in cols and "building" not in cols
+    assert "floor" in cols and "building" not in cols and "note" in cols
     from app.models import Room
 
     with db.SessionLocal() as s:

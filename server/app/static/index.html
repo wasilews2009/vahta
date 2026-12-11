@@ -3,119 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вахта — облік ключів</title>
+<meta name="theme-color" content="#0A1628">
+<title>Вахта ПУЕТ — облік ключів</title>
+<link rel="icon" type="image/png" href="/static/brand/favicon.png">
 <link rel="stylesheet" href="/static/style.css">
 <script defer src="/static/app.js"></script>
 <script defer src="/static/vendor/alpine-3.14.9.min.js"></script>
 </head>
-<body x-data="dashboard()" x-init="init()">
+<body x-data="dashboard()" @keydown.window="hotkey($event)">
+
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-grid" aria-hidden="true"></div>
 
 <header class="top">
-  <h1>🔑 Вахта</h1>
-  <template x-if="!wsOnline">
-    <span class="status-pill offline"><span class="dot"></span>Немає зв'язку з сервером</span>
-  </template>
-  <template x-for="d in devices" :key="d.device_id">
-    <span class="status-pill" :class="d.online ? 'online' : 'offline'">
-      <span class="dot"></span><span x-text="'Термінал ' + d.device_id + ': ' + (d.online ? 'Онлайн' : 'Офлайн')"></span>
+  <a class="brand" href="/" title="Полтавський університет економіки і торгівлі">
+    <span class="brand-mark"><img src="/static/brand/puet-mark-256.png" alt="Логотип ПУЕТ"></span>
+    <span class="brand-text">
+      <span class="brand-title">Вахта <b>·</b> ПУЕТ</span>
+      <span class="brand-sub">Полтавський університет економіки і торгівлі · облік ключів</span>
     </span>
-  </template>
-  <template x-if="devices.length === 0">
-    <span class="status-pill offline"><span class="dot"></span>Термінал не підключено</span>
-  </template>
+  </a>
 
-  <div class="banner" x-show="waiting" x-text="waiting ? `Очікування ключа для: ${waiting.user_name} — ${waitLeft} сек` : ''"></div>
-  <div class="banner info" x-show="!waiting && lastEvent" x-text="lastEvent"></div>
-  <div style="flex:1" x-show="!waiting && !lastEvent"></div>
+  <div class="clock" aria-live="off">
+    <div class="clock-time"><span x-text="clock.h"></span><span class="colon">:</span><span x-text="clock.m"></span><span class="sec" x-text="clock.s"></span></div>
+    <div class="clock-date" x-text="clock.date"></div>
+  </div>
 
-  <button class="btn-primary" @click="openIssue()">+ Видати ключ вручну</button>
+  <div class="top-right">
+    <template x-if="!wsOnline">
+      <span class="status-pill offline"><span class="dot"></span>Немає зв'язку з сервером</span>
+    </template>
+    <template x-for="d in devices" :key="d.device_id">
+      <span class="status-pill" :class="d.online ? 'online' : 'offline'">
+        <span class="dot"></span><span x-text="'Термінал ' + d.device_id + ': ' + (d.online ? 'онлайн' : 'офлайн')"></span>
+      </span>
+    </template>
+    <template x-if="devices.length === 0">
+      <span class="status-pill offline"><span class="dot"></span>Термінал не підключено</span>
+    </template>
+    <button class="btn-ghost btn-icon" @click="toggleSound()" :title="sound ? 'Вимкнути звук подій' : 'Увімкнути звук подій'" x-text="sound ? '🔔' : '🔕'"></button>
+    <button class="btn-ghost btn-icon" @click="toggleFullscreen()" title="На весь екран (F)">⛶</button>
+    <a href="/admin"><button class="btn-ghost">Адміністрування</button></a>
+  </div>
 </header>
 
-<nav class="tabs">
-  <button :class="tab === 'active' && 'active'" @click="tab = 'active'">Зараз на руках (<span x-text="active.length"></span>)</button>
-  <button :class="tab === 'grid' && 'active'" @click="tab = 'grid'; loadGrid()">Сітка аудиторій</button>
-  <button :class="tab === 'log' && 'active'" @click="tab = 'log'; loadLogs()">Журнал історії</button>
-  <a href="/admin" style="margin-left:auto"><button>Адміністрування</button></a>
-</nav>
-
-<main>
-  <!-- Зараз на руках -->
-  <section class="panel" x-show="tab === 'active'">
-    <table x-show="active.length">
-      <thead><tr><th>Аудиторія</th><th>Працівник</th><th>Телефон</th><th>Видано</th><th>Тривалість</th><th></th></tr></thead>
-      <tbody>
-        <template x-for="e in active" :key="e.id">
-          <tr :class="e.overdue && 'overdue'">
-            <td><span class="room-num" x-text="e.room_number"></span>
-              <span class="muted" x-show="e.copy_number > 1" x-text="'компл. ' + e.copy_number"></span></td>
-            <td><div x-text="e.full_name"></div><div class="muted" x-text="e.department || ''"></div></td>
-            <td x-text="e.phone || '—'"></td>
-            <td><span x-text="fmtTime(e.issued_at)"></span>
-              <span class="badge" :class="e.is_manual ? 'badge-manual' : 'badge-nfc'" x-text="e.is_manual ? 'Ручний' : 'NFC'" :title="e.comment || ''"></span></td>
-            <td x-text="fmtDuration(e.issued_at)"></td>
-            <td style="text-align:right; white-space:nowrap">
-              <button class="btn-small btn-red" x-show="canVoid(e)" @click="voidIssue(e)">Скасувати помилкову</button>
-              <button class="btn-green" @click="openReturn(e)">Повернути</button>
-            </td>
-          </tr>
-        </template>
-      </tbody>
-    </table>
-    <div class="empty" x-show="!active.length">Усі ключі на вахті</div>
+<div class="board">
+  <!-- Лічильники -->
+  <section class="stats wide">
+    <button class="stat s-free" :class="filter === 'available' && tab === 'grid' && 'on'" @click="showGrid('available')">
+      <div class="label">🔑 На вахті</div>
+      <div class="value" x-effect="countTo($el, stats.free)">0</div>
+      <div class="hint">ключів готові до видачі</div>
+    </button>
+    <button class="stat s-out" :class="tab === 'active' && 'on'" @click="setTab('active')">
+      <div class="label">👤 На руках</div>
+      <div class="value" x-effect="countTo($el, stats.out)">0</div>
+      <div class="hint">видано працівникам</div>
+    </button>
+    <button class="stat s-late" :class="[stats.late && 'alarm', filter === 'overdue' && tab === 'grid' && 'on']" @click="showGrid('overdue')">
+      <div class="label">⏰ Прострочено</div>
+      <div class="value" x-effect="countTo($el, stats.late)">0</div>
+      <div class="hint" x-text="stats.late ? 'потрібно нагадати' : 'усе вчасно'"></div>
+    </button>
+    <button class="stat s-rooms" :class="filter === 'all' && tab === 'grid' && 'on'" @click="showGrid('all')">
+      <div class="label">🏛 Аудиторії</div>
+      <div class="value" x-effect="countTo($el, grid.length)">0</div>
+      <div class="hint" x-text="buildings.length > 1 ? buildings.length + ' корпуси' : 'у системі'"></div>
+    </button>
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient></defs>
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="bar" cx="50" cy="50" r="42" stroke-dasharray="263.9" :stroke-dashoffset="263.9 * (1 - stats.pct / 100)"/>
+        </svg>
+        <div class="pct" x-text="stats.pct + '%'"></div>
+      </div>
+      <div><div class="label">Ключі на місці</div><div class="muted" x-text="`${stats.free} з ${stats.total}`"></div></div>
+    </div>
   </section>
 
-  <!-- Сітка аудиторій -->
-  <section class="panel" x-show="tab === 'grid'">
-    <div class="grid">
-      <template x-for="r in grid" :key="r.id">
-        <div class="tile" :class="r.state" @click="tileClick(r)">
-          <div class="num" :class="r.room_number.length > 5 && 'long'" x-text="r.room_number"></div>
-          <template x-if="r.state === 'available'"><small x-text="r.copies_total > 1 ? `на вахті ${r.copies_available}/${r.copies_total}` : 'на вахті'"></small></template>
-          <template x-for="i in r.issued" :key="i.id"><small x-text="i.short_name"></small></template>
-          <template x-if="r.state === 'no_keys'"><small>немає брелока</small></template>
+  <!-- Очікування ключа після прикладання картки працівника -->
+  <template x-if="waiting">
+    <section class="waiting wide" role="status">
+      <div class="nfc"><i></i><i></i><i></i>🔑</div>
+      <div>
+        <div class="w-title">Очікування ключа</div>
+        <div class="w-name" x-text="waiting.user_name"></div>
+        <div class="w-hint">Прикладіть брелок ключа до термінала</div>
+      </div>
+      <div class="countdown">
+        <svg viewBox="0 0 80 80"><circle class="track" cx="40" cy="40" r="34"/>
+          <circle class="bar" cx="40" cy="40" r="34" stroke-dasharray="213.6" :stroke-dashoffset="213.6 * (1 - waitLeft / Math.max(1, waitTotal))"/></svg>
+        <span x-text="waitLeft"></span>
+      </div>
+    </section>
+  </template>
+
+  <!-- Основна область -->
+  <section>
+    <div class="toolbar">
+      <div class="seg" x-ref="seg" x-effect="tab; active.length; grid.length; $nextTick(() => updateSlider())">
+        <span class="slider" :style="`left:${slider.left}px;width:${slider.width}px`"></span>
+        <button :class="tab === 'active' && 'active'" data-tab="active" @click="setTab('active')">На руках<span class="count" x-text="active.length"></span></button>
+        <button :class="tab === 'grid' && 'active'" data-tab="grid" @click="setTab('grid')">Аудиторії<span class="count" x-text="grid.length"></span></button>
+        <button :class="tab === 'log' && 'active'" data-tab="log" @click="setTab('log')">Журнал</button>
+      </div>
+      <div class="grow"></div>
+      <button class="btn-primary" @click="openIssue()">+ Видати ключ вручну <span class="kbd">N</span></button>
+    </div>
+
+    <!-- На руках -->
+    <div class="view" x-show="tab === 'active'">
+      <div class="keys" x-show="active.length">
+        <template x-for="(e, idx) in active" :key="e.id">
+          <article class="key-card" :class="e.overdue && 'overdue'" :style="`--i:${idx}`">
+            <div class="room" :class="e.room_number.length > 4 && 'long'">
+              <div><span x-text="e.room_number"></span><small x-show="e.copy_number > 1" x-text="'компл. ' + e.copy_number"></small></div>
+            </div>
+            <div class="who">
+              <div class="name" x-text="e.full_name" :title="e.full_name"></div>
+              <div class="muted" x-text="e.department || ''" x-show="e.department"></div>
+              <div class="muted" x-show="e.phone">☎ <span x-text="e.phone"></span></div>
+              <div class="meta">
+                <span>з <b x-text="fmtTime(e.issued_at)"></b></span>
+                <span class="dur" x-text="fmtDuration(e.issued_at)"></span>
+                <span class="badge" :class="e.is_manual ? 'badge-manual' : 'badge-nfc'" x-text="e.is_manual ? 'Ручний' : 'NFC'" :title="e.comment || ''"></span>
+                <span class="late-tag" x-show="e.overdue">прострочено</span>
+              </div>
+            </div>
+            <div class="btns">
+              <button class="btn-green btn-small" @click="openReturn(e)">Повернути</button>
+              <button class="btn-small btn-red" x-show="canVoid(e)" @click="voidIssue(e)" title="Скасувати помилкову ручну видачу (до 5 хв)">Скасувати</button>
+            </div>
+          </article>
+        </template>
+      </div>
+      <div class="empty-art" x-show="!active.length">
+        <img src="/static/brand/puet-mark-256.png" alt="">
+        <b>Усі ключі на вахті</b>
+        <span>Щойно хтось візьме ключ, картка з'явиться тут</span>
+      </div>
+    </div>
+
+    <!-- Сітка аудиторій -->
+    <div class="view" x-show="tab === 'grid'" @mousemove="spotlight($event)">
+      <div class="toolbar">
+        <div class="chips">
+          <template x-for="f in filters" :key="f.id">
+            <button type="button" :class="filter === f.id && 'on'" @click="filter = f.id" x-text="`${f.label} · ${countBy(f.id)}`"></button>
+          </template>
+        </div>
+        <div class="grow"></div>
+        <div class="search"><input x-ref="search" x-model="q" placeholder="Аудиторія або прізвище…  /" @keydown.escape="q = ''; $el.blur()"></div>
+      </div>
+      <template x-for="b in gridGroups" :key="b.name">
+        <div>
+          <div class="building-h" x-show="gridGroups.length > 1 || b.name" x-text="b.name ? 'Корпус ' + b.name : 'Без корпусу'"></div>
+          <div class="grid">
+            <template x-for="(r, idx) in b.rooms" :key="r.id">
+              <div class="tile" :class="[tileState(r), flash[r.room_number] && 'flash-' + flash[r.room_number]]" :style="`--i:${idx}`"
+                   @click="tileClick(r)" :title="tileTitle(r)">
+                <span class="ico" x-text="tileState(r) === 'overdue' ? '⏰' : (r.state === 'available' ? '🔑' : '')"></span>
+                <div class="num" :class="r.room_number.length > 5 && 'long'" x-text="r.room_number"></div>
+                <template x-if="r.state === 'available'"><small x-text="r.copies_total > 1 ? `на вахті ${r.copies_available}/${r.copies_total}` : 'на вахті'"></small></template>
+                <template x-for="i in r.issued" :key="i.id"><small x-text="i.short_name"></small></template>
+                <template x-if="r.state === 'no_keys'"><small>немає брелока</small></template>
+                <div class="copies" x-show="r.copies_total > 1">
+                  <template x-for="n in r.copies_total"><i :class="n > r.copies_available && 'out'"></i></template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+      <div class="empty" x-show="grid.length && !gridGroups.length">Нічого не знайдено</div>
+      <div class="empty" x-show="!grid.length">Аудиторії ще не додано (див. «Адміністрування»)</div>
+      <div class="legend" style="margin-top:1rem" x-show="grid.length">
+        <span style="--c: var(--green)">на вахті</span><span style="--c: var(--puet-red)">видано</span>
+        <span style="--c: #BE123C">прострочено</span><span style="--c: var(--panel-2)">немає брелока</span>
+      </div>
+    </div>
+
+    <!-- Журнал -->
+    <div class="view" x-show="tab === 'log'">
+      <div class="filters">
+        <div><label>З дати</label><input type="date" x-model="f.date_from" @change="loadLogs()"></div>
+        <div><label>По дату</label><input type="date" x-model="f.date_to" @change="loadLogs()"></div>
+        <div><label>Аудиторія</label>
+          <select x-model="f.room_id" @change="loadLogs()"><option value="">усі</option>
+            <template x-for="r in rooms" :key="r.id"><option :value="r.id" x-text="r.room_number"></option></template></select></div>
+        <div><label>Працівник</label>
+          <select x-model="f.user_id" @change="loadLogs()"><option value="">усі</option>
+            <template x-for="u in users" :key="u.id"><option :value="u.id" x-text="u.full_name"></option></template></select></div>
+        <div><label>Спосіб</label>
+          <select x-model="f.mode" @change="loadLogs()"><option value="">усі</option><option value="nfc">NFC</option><option value="manual">Ручний</option></select></div>
+        <div style="min-width:auto"><button class="btn-ghost" @click="exportLogs('xlsx')">⬇ .xlsx</button> <button class="btn-ghost" @click="exportLogs('csv')">⬇ .csv</button></div>
+      </div>
+      <table>
+        <thead><tr><th>Аудиторія</th><th>Працівник</th><th>Видано</th><th>Повернуто</th><th>Тривалість</th><th>Спосіб</th></tr></thead>
+        <tbody>
+          <template x-for="e in logs" :key="e.id">
+            <tr :style="e.is_void && 'opacity:.5; text-decoration: line-through'">
+              <td><b x-text="e.room_number"></b></td>
+              <td x-text="e.full_name"></td>
+              <td x-text="fmtDateTime(e.issued_at)"></td>
+              <td x-text="e.returned_at ? fmtDateTime(e.returned_at) : 'на руках'"></td>
+              <td x-text="fmtSeconds(e.duration_seconds)"></td>
+              <td>
+                <span class="badge" :class="e.is_manual ? 'badge-manual' : 'badge-nfc'" :title="e.comment || ''" x-text="e.is_manual ? 'Ручний' : 'NFC'"></span>
+                <span class="badge badge-manual" x-show="e.is_manual_return" :title="e.return_comment || ''">Ручне повернення</span>
+                <span class="badge badge-void" x-show="e.is_void">Анульовано</span>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <div class="empty" x-show="!logs.length">Записів не знайдено</div>
+    </div>
+  </section>
+
+  <!-- Стрічка подій у реальному часі -->
+  <aside class="feed">
+    <h3><span class="live-dot"></span>Стрічка подій</h3>
+    <div class="feed-list">
+      <template x-for="it in feed" :key="it.id">
+        <div class="feed-item" :class="'k-' + it.kind">
+          <div class="fi-ico" x-text="it.icon"></div>
+          <div><div class="fi-title" x-text="it.title"></div><div class="fi-sub" x-text="it.sub"></div></div>
+          <div class="fi-time" x-text="it.time"></div>
         </div>
       </template>
     </div>
-    <div class="empty" x-show="!grid.length">Аудиторії ще не додано (див. «Адміністрування»)</div>
-  </section>
+    <div class="empty" x-show="!feed.length">Тут у реальному часі з'являтимуться видачі та повернення ключів</div>
+    <div class="logo-card"><img src="/static/brand/puet-logo.png" alt="Poltava University of Economics and Trade"></div>
+  </aside>
+</div>
 
-  <!-- Журнал -->
-  <section class="panel" x-show="tab === 'log'">
-    <div class="filters">
-      <div><label>З дати</label><input type="date" x-model="f.date_from" @change="loadLogs()"></div>
-      <div><label>По дату</label><input type="date" x-model="f.date_to" @change="loadLogs()"></div>
-      <div><label>Аудиторія</label>
-        <select x-model="f.room_id" @change="loadLogs()"><option value="">усі</option>
-          <template x-for="r in rooms" :key="r.id"><option :value="r.id" x-text="r.room_number"></option></template></select></div>
-      <div><label>Працівник</label>
-        <select x-model="f.user_id" @change="loadLogs()"><option value="">усі</option>
-          <template x-for="u in users" :key="u.id"><option :value="u.id" x-text="u.full_name"></option></template></select></div>
-      <div><label>Спосіб</label>
-        <select x-model="f.mode" @change="loadLogs()"><option value="">усі</option><option value="nfc">NFC</option><option value="manual">Ручний</option></select></div>
-      <div style="min-width:auto"><button @click="exportLogs('xlsx')">⬇ .xlsx</button> <button @click="exportLogs('csv')">⬇ .csv</button></div>
-    </div>
-    <table>
-      <thead><tr><th>Аудиторія</th><th>Працівник</th><th>Видано</th><th>Повернуто</th><th>Тривалість</th><th>Спосіб</th></tr></thead>
-      <tbody>
-        <template x-for="e in logs" :key="e.id">
-          <tr :style="e.is_void && 'opacity:.5; text-decoration: line-through'">
-            <td><b x-text="e.room_number"></b></td>
-            <td x-text="e.full_name"></td>
-            <td x-text="fmtDateTime(e.issued_at)"></td>
-            <td x-text="e.returned_at ? fmtDateTime(e.returned_at) : 'на руках'"></td>
-            <td x-text="fmtSeconds(e.duration_seconds)"></td>
-            <td>
-              <span class="badge" :class="e.is_manual ? 'badge-manual' : 'badge-nfc'" :title="e.comment || ''" x-text="e.is_manual ? 'Ручний' : 'NFC'"></span>
-              <span class="badge badge-manual" x-show="e.is_manual_return" :title="e.return_comment || ''">Ручне повернення</span>
-              <span class="badge badge-void" x-show="e.is_void">Анульовано</span>
-            </td>
-          </tr>
-        </template>
-      </tbody>
-    </table>
-    <div class="empty" x-show="!logs.length">Записів не знайдено</div>
-  </section>
-</main>
+<footer class="foot"><img src="/static/brand/favicon.png" alt=""> Полтавський університет економіки і торгівлі · система обліку ключів «Вахта»
+  <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> вкладки · <span class="kbd">/</span> пошук · <span class="kbd">F</span> повний екран</footer>
+
+<!-- «Прожектор» останньої події -->
+<div class="spot" x-show="spot" x-cloak :class="spot && 'k-' + spot.kind"
+     x-transition:enter="spot-enter" x-transition:enter-start="spot-from" x-transition:enter-end="spot-to"
+     x-transition:leave="spot-enter" x-transition:leave-start="spot-to" x-transition:leave-end="spot-from" @click="spot = null">
+  <div class="big" x-text="spot && spot.room"></div>
+  <div><div class="t1" x-text="spot && spot.title"></div><div class="t2" x-text="spot && spot.name"></div></div>
+</div>
 
 <!-- Модальне вікно ручної видачі -->
 <div class="modal-bg" x-show="issue.open" x-cloak @keydown.escape.window="issue.open = false" @click.self="issue.open = false">
@@ -147,7 +281,7 @@
     <label>Коментар</label>
     <input x-model="issue.comment" placeholder="Необов'язково">
     <div class="actions">
-      <button @click="issue.open = false">Скасувати</button>
+      <button class="btn-ghost" @click="issue.open = false">Скасувати</button>
       <button class="btn-primary" :disabled="!issue.user || !issue.room_id" @click="submitIssue()">Видати</button>
     </div>
   </div>
@@ -165,13 +299,12 @@
     </div>
     <input x-model="ret.comment" placeholder="Необов'язково">
     <div class="actions">
-      <button @click="ret.open = false">Скасувати</button>
+      <button class="btn-ghost" @click="ret.open = false">Скасувати</button>
       <button class="btn-green" @click="submitReturn()">Повернути</button>
     </div>
   </div>
 </div>
 
 <div class="toast" x-show="toast.text" x-transition :class="toast.ok ? 'ok' : 'err'" x-text="toast.text"></div>
-<style>[x-cloak]{display:none!important}</style>
 </body>
 </html>

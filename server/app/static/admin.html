@@ -3,22 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вахта — адміністрування</title>
+<title>Вахта ПУЕТ — адміністрування</title>
+<link rel="icon" type="image/png" href="/static/brand/favicon.png">
 <link rel="stylesheet" href="/static/style.css">
 <script defer src="/static/admin.js"></script>
 <script defer src="/static/vendor/alpine-3.14.9.min.js"></script>
 <style>[x-cloak]{display:none!important}</style>
 </head>
-<body x-data="adminPanel()" x-init="init()">
+<body x-data="adminPanel()">
 <header class="top">
-  <h1>⚙ Адміністрування</h1>
+  <a class="brand" href="/" title="Полтавський університет економіки і торгівлі">
+    <span class="brand-mark"><img src="/static/brand/puet-mark-256.png" alt="Логотип ПУЕТ"></span>
+    <span class="brand-text">
+      <span class="brand-title">Вахта <b>·</b> ПУЕТ</span>
+      <span class="brand-sub">Адміністрування системи обліку ключів</span>
+    </span>
+  </a>
   <div style="flex:1"></div>
-  <a href="/"><button>← До табло</button></a>
+  <a href="/"><button class="btn-ghost">← До табло</button></a>
   <button x-show="auth" @click="logout()">Вийти</button>
 </header>
 
 <!-- Вхід -->
 <main x-show="!auth" x-cloak style="max-width:380px; margin:3rem auto">
+  <div class="logo-card" style="margin-bottom:1rem"><img src="/static/brand/puet-logo.png" alt="Poltava University of Economics and Trade"></div>
   <div class="card">
     <h2 style="margin-top:0">Вхід адміністратора</h2>
     <label>Логін</label><input x-model="login.user" @keydown.enter="doLogin()">

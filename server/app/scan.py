@@ -150,6 +150,17 @@ def handle_scan(
             if session is None:
                 return ScanResult("need_user", "Спочатку прикладіть", "перепустку")
 
+            user = db.get(User, session.user_id)
+            reason = key_tag.room.access_denied_reason(user)
+            if reason is not None:
+                # Сесію не скидаємо: працівник може взяти інші дозволені ключі
+                bus.publish(
+                    "denied",
+                    {"device_id": device_id, "room_number": key_tag.room.room_number,
+                     "user_name": user.short_name, "reason": reason},
+                )
+                return ScanResult("denied", "НЕМАЄ ДОСТУПУ", room_label(key_tag))
+
             entry = KeyLog(key_tag_id=key_tag.id, user_id=session.user_id, device_id=device_id, issued_at=now)
             db.add(entry)
             try:

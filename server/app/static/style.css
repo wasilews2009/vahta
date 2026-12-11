@@ -110,6 +110,15 @@ tr.overdue td { background: var(--red-bg); }
 textarea { resize: vertical; min-height: 2.6em; }
 td.note-cell { color: var(--muted); font-size: .85rem; max-width: 420px; white-space: pre-line; }
 tr.editing td { background: rgba(232, 69, 44, .12); }
+.badge-agp { background: #0E7490; color: #ECFEFF; } .badge-lock { background: #7C3AED; }
+.access-box { margin-top: .9rem; padding: .8rem 1rem; border-radius: 12px; border: 1px dashed var(--border); display: grid; gap: .5rem; }
+label.switch { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--text); font-size: .95rem; cursor: pointer; }
+label.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+label.switch > span:first-of-type { flex: none; width: 42px; height: 24px; border-radius: 999px; background: var(--panel-2); position: relative; transition: background .2s; }
+label.switch > span:first-of-type::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
+label.switch input:checked + span { background: var(--puet-red); }
+label.switch input:checked + span::after { transform: translateX(18px); }
+label.switch input:focus-visible + span { outline: 2px solid var(--puet-red-2); outline-offset: 2px; }
 
 /* ================= ТАБЛО ================= */
 .clock { display: flex; flex-direction: column; align-items: center; line-height: 1.05; margin: 0 auto; }
@@ -209,6 +218,8 @@ tr.editing td { background: rgba(232, 69, 44, .12); }
 .tile .num.long { font-size: 1.2rem; }
 .tile small { font-size: .78rem; opacity: .92; }
 .tile .tile-note { font-size: .7rem; opacity: .8; line-height: 1.2; margin-top: .1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.room-note.deny { color: #fecdd3; background: rgba(225, 29, 72, .25); }
+.chips button.on.deny { background: rgba(225, 29, 72, .25); border: 1px dashed #fb7185; color: #fecdd3; text-decoration: line-through; }
 .room-note { margin-top: .5rem; padding: .5em .8em; border-radius: 10px; background: rgba(230, 238, 243, .07); color: var(--muted); font-size: .85rem; white-space: pre-line; }
 .tile .copies { display: flex; justify-content: center; gap: 4px; margin-top: .15rem; }
 .tile .copies i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .95); }

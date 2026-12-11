@@ -24,7 +24,7 @@ function dashboard() {
     wsOnline: false, waiting: null, waitLeft: 0, lastEvent: "", now: Date.now(),
     f: { date_from: new Date().toISOString().slice(0, 10), date_to: "", room_id: "", user_id: "", mode: "" },
     reasons: ["Забув перепустку", "Не спрацювала мітка", "Заміна викладача"],
-    issue: { open: false, room_id: "", query: "", found: [], sel: 0, user: null, reason: "", comment: "" },
+    issue: { open: false, room_ids: [], pick: "", query: "", found: [], sel: 0, user: null, reason: "", comment: "" },
     ret: { open: false, entry: null, comment: "" },
     toast: { text: "", ok: true },
     // табло: інтерактив і анімації
@@ -71,6 +71,9 @@ function dashboard() {
         this.lastEvent = `Анульовано видачу: ауд. ${data.room_number}`;
         this.announce("void", "↺", "Анульовано", data.room_number, data.short_name || "");
         this.refresh();
+      } else if (event === "denied") {
+        this.lastEvent = `НЕМАЄ ДОСТУПУ: ауд. ${data.room_number} — ${data.user_name}`;
+        this.announce("warn", "⛔", "Немає доступу", data.room_number, `${data.user_name}: ${data.reason}`);
       } else if (event === "unknown_tag") {
         this.lastEvent = `Невідома мітка: ${data.uid}`;
         this.announce("warn", "❓", "Невідома мітка", "?", data.uid);
@@ -107,7 +110,7 @@ function dashboard() {
 
     // ----- ручна видача -----
     openIssue(room) {
-      this.issue = { open: true, room_id: room ? String(room.id) : "", query: "", found: [], sel: 0, user: null, reason: "", comment: "" };
+      this.issue = { open: true, room_ids: room ? [String(room.id)] : [], pick: "", query: "", found: [], sel: 0, user: null, reason: "", comment: "" };
       this.$nextTick(() => this.$refs.userInput.focus());
     },
     async searchUsers() {
@@ -118,14 +121,35 @@ function dashboard() {
     },
     pickUser(u) { this.issue.user = u; this.issue.query = u.full_name; this.issue.found = []; },
     async submitIssue() {
-      try {
-        const e = await api("/api/keys/manual-issue", { method: "POST", body: {
-          user_id: this.issue.user.id, room_id: Number(this.issue.room_id),
-          reason: this.issue.reason || null, comment: this.issue.comment || null } });
+      const done = [], errors = [];
+      for (const id of this.issue.room_ids) {
+        try {
+          const e = await api("/api/keys/manual-issue", { method: "POST", body: {
+            user_id: this.issue.user.id, room_id: Number(id),
+            reason: this.issue.reason || null, comment: this.issue.comment || null } });
+          done.push(e.room_number);
+        } catch (err) { errors.push(err.message); }
+      }
+      this.refresh();
+      if (errors.length) {
+        this.issue.room_ids = this.issue.room_ids.filter((id) => !done.includes(this.roomById(id)?.room_number));
+        this.notify(errors.join("; "), false);
+      } else {
         this.issue.open = false;
-        this.notify(`Видано ключ від ауд. ${e.room_number}`);
-        this.refresh();
-      } catch (err) { this.notify(err.message, false); }
+        this.notify(done.length > 1 ? `Видано ключі: ауд. ${done.join(", ")}` : `Видано ключ від ауд. ${done[0]}`);
+      }
+    },
+    // ----- права доступу (дублює Room.access_denied_reason на сервері) -----
+    roomById(id) { return this.grid.find((r) => String(r.id) === String(id)); },
+    denyReason(room, user) {
+      if (!room || !user) return "";
+      const listed = (room.allowed_user_ids || []).includes(user.id);
+      if (user.category === "agp") return room.agp_allowed || (room.restricted && listed) ? "" : `ауд. ${room.room_number} закрита для АГП`;
+      return room.restricted && !listed ? `ауд. ${room.room_number}: немає в переліку дозволених` : "";
+    },
+    get issueDenied() {
+      if (!this.issue.user) return [];
+      return this.issue.room_ids.map((id) => this.denyReason(this.roomById(id), this.issue.user)).filter(Boolean);
     },
 
     // ----- повернення / скасування -----
@@ -166,13 +190,15 @@ function dashboard() {
     },
     tileState(r) { return r.issued.some((i) => i.overdue) ? "overdue" : r.state; },
     tileTitle(r) {
-      const note = r.note ? `${r.note}\n\n` : "";
+      const access = [r.restricted && `🔒 Обмежений доступ: ${r.allowed_user_ids.map((id) => this.userName(id)).join(", ") || "перелік порожній"}`,
+        !r.agp_allowed && "АГП не дозволено"].filter(Boolean).join("\n");
+      const note = (r.note ? `${r.note}\n` : "") + (access ? `${access}\n` : "") + (r.note || access ? "\n" : "");
       if (r.state === "no_keys") return note + "Для аудиторії не зареєстровано брелок";
       if (r.state === "available") return note + "Натисніть, щоб видати ключ вручну";
       return note + r.issued.map((i) => `${i.full_name}, з ${this.fmtTime(i.issued_at)}`).join("\n") + "\nНатисніть, щоб оформити повернення";
     },
     get issueRoomNote() {
-      const r = this.grid.find((x) => String(x.id) === String(this.issue.room_id));
+      const r = this.roomById(this.issue.room_ids[this.issue.room_ids.length - 1]);
       return (r && r.note) || "";
     },
     matches(r, f) {
@@ -279,6 +305,8 @@ function dashboard() {
         });
       } catch (_) {}
     },
+
+    userName(id) { return (this.users.find((u) => u.id === id) || {}).short_name || `#${id}`; },
 
     tileClick(r) {
       if (r.state === "available") this.openIssue(r);

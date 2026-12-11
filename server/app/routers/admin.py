@@ -92,9 +92,19 @@ def list_rooms(include_inactive: bool = False, db: Session = Depends(get_db)):
     return list(db.scalars(stmt))
 
 
+def _set_allowed_users(db: Session, room: Room, user_ids: list[int]) -> None:
+    users = list(db.scalars(select(User).where(User.id.in_(set(user_ids))))) if user_ids else []
+    if len(users) != len(set(user_ids)):
+        raise HTTPException(422, "Серед дозволених працівників є неіснуючі")
+    room.allowed_users = users
+
+
 @router.post("/rooms", response_model=RoomOut, status_code=201, dependencies=admin)
 def create_room(body: RoomIn, db: Session = Depends(get_db)):
-    room = Room(**body.model_dump())
+    data = body.model_dump()
+    user_ids = data.pop("allowed_user_ids")
+    room = Room(**data)
+    _set_allowed_users(db, room, user_ids)
     db.add(room)
     try:
         db.commit()
@@ -110,7 +120,10 @@ def update_room(room_id: int, body: RoomPatch, db: Session = Depends(get_db)):
     room = db.get(Room, room_id)
     if room is None:
         raise HTTPException(404, "Аудиторію не знайдено")
-    for k, v in body.model_dump(exclude_unset=True).items():
+    data = body.model_dump(exclude_unset=True)
+    if "allowed_user_ids" in data:
+        _set_allowed_users(db, room, data.pop("allowed_user_ids") or [])
+    for k, v in data.items():
         setattr(room, k, v)
     try:
         db.commit()

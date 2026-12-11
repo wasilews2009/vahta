@@ -71,6 +71,12 @@ def manual_issue(
     else:
         raise HTTPException(422, "Вкажіть room_id або key_tag_id")
 
+    reason = key_tag.room.access_denied_reason(user)
+    if reason is not None:
+        raise HTTPException(
+            403, f"{user.short_name} не має права отримати ключ від ауд. {key_tag.room.room_number} ({reason})"
+        )
+
     entry = KeyLog(
         key_tag_id=key_tag.id,
         user_id=user.id,
@@ -150,6 +156,9 @@ def rooms_status(db: Session = Depends(get_db), settings: Settings = Depends(get
                 "room_number": room.room_number,
                 "floor": room.floor,
                 "note": room.note,
+                "restricted": room.restricted,
+                "agp_allowed": room.agp_allowed,
+                "allowed_user_ids": room.allowed_user_ids,
                 "copies_total": len(tags),
                 "copies_available": len(tags) - len(issued),
                 "issued": issued,

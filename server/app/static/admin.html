@@ -139,16 +139,16 @@
     <div class="card" style="margin-bottom:1rem">
       <div class="row">
         <div><label>Номер аудиторії</label><input x-model="roomForm.room_number" @keydown.enter="saveRoom()"></div>
-        <div><label>Корпус</label><input x-model="roomForm.building" @keydown.enter="saveRoom()"></div>
+        <div><label>Поверх</label><input x-model="roomForm.floor" @keydown.enter="saveRoom()"></div>
       </div>
       <div class="actions"><button class="btn-primary" @click="saveRoom()">Додати</button></div>
     </div>
     <table>
-      <thead><tr><th>Аудиторія</th><th>Корпус</th><th>Брелоків</th><th></th></tr></thead>
+      <thead><tr><th>Аудиторія</th><th>Поверх</th><th>Брелоків</th><th></th></tr></thead>
       <tbody>
         <template x-for="r in rooms" :key="r.id">
           <tr :style="!r.is_active && 'opacity:.5'">
-            <td><b x-text="r.room_number"></b></td><td x-text="r.building || ''"></td>
+            <td><b x-text="r.room_number"></b></td><td x-text="r.floor || ''"></td>
             <td x-text="tags.filter(t => t.kind === 'key' && t.room_id === r.id && t.is_active).length"></td>
             <td style="text-align:right">
               <button class="btn-small btn-red" x-show="r.is_active" @click="setRoomActive(r, false)">Архівувати</button>

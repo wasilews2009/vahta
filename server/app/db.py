@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -39,7 +39,18 @@ class Database:
     def create_all(self) -> None:
         from . import models  # noqa: F401  (реєстрація моделей)
 
+        self._migrate()
         Base.metadata.create_all(self.engine)
+
+    def _migrate(self) -> None:
+        """Прості міграції наявної БД (без Alembic)."""
+        insp = inspect(self.engine)
+        if "rooms" in insp.get_table_names():
+            cols = {c["name"] for c in insp.get_columns("rooms")}
+            # 2026-12: «Корпус» аудиторії замінено на «Поверх»
+            if "building" in cols and "floor" not in cols:
+                with self.engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE rooms RENAME COLUMN building TO floor"))
 
     def session(self) -> Iterator[Session]:
         db = self.SessionLocal()

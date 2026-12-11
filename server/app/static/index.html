@@ -68,7 +68,7 @@
     <button class="stat s-rooms" :class="filter === 'all' && tab === 'grid' && 'on'" @click="showGrid('all')">
       <div class="label">🏛 Аудиторії</div>
       <div class="value" x-effect="countTo($el, grid.length)">0</div>
-      <div class="hint" x-text="buildings.length > 1 ? buildings.length + ' корпуси' : 'у системі'"></div>
+      <div class="hint" x-text="floors.length > 1 ? floors.length + ' ' + plural(floors.length, 'поверх', 'поверхи', 'поверхів') : 'у системі'"></div>
     </button>
     <div class="ring-card">
       <div class="ring-wrap">
@@ -159,7 +159,7 @@
       </div>
       <template x-for="b in gridGroups" :key="b.name">
         <div>
-          <div class="building-h" x-show="gridGroups.length > 1 || b.name" x-text="b.name ? 'Корпус ' + b.name : 'Без корпусу'"></div>
+          <div class="floor-h" x-show="gridGroups.length > 1 || b.name" x-text="b.name ? 'Поверх ' + b.name : 'Поверх не вказано'"></div>
           <div class="grid">
             <template x-for="(r, idx) in b.rooms" :key="r.id">
               <div class="tile" :class="[tileState(r), flash[r.room_number] && 'flash-' + flash[r.room_number]]" :style="`--i:${idx}`"
@@ -259,7 +259,7 @@
     <select x-model="issue.room_id">
       <option value="">— оберіть —</option>
       <template x-for="r in grid.filter(r => r.state === 'available')" :key="r.id">
-        <option :value="r.id" x-text="r.room_number + (r.building ? ' (корп. ' + r.building + ')' : '')"></option>
+        <option :value="r.id" x-text="r.room_number + (r.floor ? ' (' + r.floor + ' пов.)' : '')"></option>
       </template>
     </select>
     <label>Працівник (2–3 літери прізвища)</label>

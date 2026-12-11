@@ -33,8 +33,8 @@ def seeded(client):
         "department": "Кафедра фізики", "phone": "+380501112233"}).json()
     u2 = client.post("/api/users", auth=ADMIN, json={
         "full_name": "Ґудзь Олена Василівна", "short_name": "Ґудзь О.В."}).json()
-    r101 = client.post("/api/rooms", auth=ADMIN, json={"room_number": "101", "building": "1"}).json()
-    r202 = client.post("/api/rooms", auth=ADMIN, json={"room_number": "202", "building": "1"}).json()
+    r101 = client.post("/api/rooms", auth=ADMIN, json={"room_number": "101", "floor": "1"}).json()
+    r202 = client.post("/api/rooms", auth=ADMIN, json={"room_number": "202", "floor": "1"}).json()
     client.post("/api/tags/user", auth=ADMIN, json={"uid": "04:A1:B2:C3:D4:E5:F6", "user_id": u1["id"]})
     client.post("/api/tags/user", auth=ADMIN, json={"uid": "04A1B2C3D4E5F7", "user_id": u1["id"], "tag_type": "sticker"})
     client.post("/api/tags/user", auth=ADMIN, json={"uid": "04000000000002", "user_id": u2["id"]})

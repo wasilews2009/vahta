@@ -159,7 +159,11 @@ function dashboard() {
       const late = this.active.filter((e) => e.overdue).length;
       return { total, free, out: this.active.length, late, pct: total ? Math.round((free / total) * 100) : 0 };
     },
-    get buildings() { return [...new Set(this.grid.map((r) => r.building).filter(Boolean))]; },
+    get floors() { return [...new Set(this.grid.map((r) => r.floor).filter(Boolean))]; },
+    plural(n, one, few, many) {
+      const m10 = n % 10, m100 = n % 100;
+      return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+    },
     tileState(r) { return r.issued.some((i) => i.overdue) ? "overdue" : r.state; },
     tileTitle(r) {
       if (r.state === "no_keys") return "Для аудиторії не зареєстровано брелок";
@@ -180,7 +184,7 @@ function dashboard() {
         r.room_number.toLowerCase().includes(q) || r.issued.some((i) => (i.full_name || "").toLowerCase().includes(q))));
       const groups = new Map();
       for (const r of rooms) {
-        const b = r.building || "";
+        const b = r.floor || "";
         if (!groups.has(b)) groups.set(b, []);
         groups.get(b).push(r);
       }

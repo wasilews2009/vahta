@@ -42,11 +42,11 @@ def test_logs_filters_and_export(client, seeded):
 
 
 def test_room_crud(client):
-    r = client.post("/api/rooms", auth=ADMIN, json={"room_number": "301", "building": "2"})
+    r = client.post("/api/rooms", auth=ADMIN, json={"room_number": "301", "floor": "2"})
     assert r.status_code == 201
     assert client.post("/api/rooms", auth=ADMIN, json={"room_number": "301"}).status_code == 409
     rid = r.json()["id"]
-    assert client.patch(f"/api/rooms/{rid}", auth=ADMIN, json={"building": "3"}).json()["building"] == "3"
+    assert client.patch(f"/api/rooms/{rid}", auth=ADMIN, json={"floor": "3"}).json()["floor"] == "3"
     client.delete(f"/api/rooms/{rid}", auth=ADMIN)
     assert client.get("/api/rooms").json() == []
     assert len(client.get("/api/rooms", params={"include_inactive": True}).json()) == 1

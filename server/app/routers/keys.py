@@ -141,14 +141,14 @@ def rooms_status(db: Session = Depends(get_db), settings: Settings = Depends(get
         select(Room).options(joinedload(Room.key_tags)).where(Room.is_active.is_(True))
     ).unique()
     out = []
-    for room in sorted(rooms, key=lambda r: (r.building or "", _natural(r.room_number))):
+    for room in sorted(rooms, key=lambda r: (r.floor is None, _natural(r.floor or ""), _natural(r.room_number))):
         tags = [t for t in room.key_tags if t.is_active]
         issued = [log_to_dict(open_by_tag[t.id], settings, now) for t in tags if t.id in open_by_tag]
         out.append(
             {
                 "id": room.id,
                 "room_number": room.room_number,
-                "building": room.building,
+                "floor": room.floor,
                 "copies_total": len(tags),
                 "copies_available": len(tags) - len(issued),
                 "issued": issued,

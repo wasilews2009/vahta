@@ -51,13 +51,13 @@ class UserOut(UserIn):
 
 class RoomIn(BaseModel):
     room_number: str = Field(min_length=1, max_length=30)
-    building: str | None = None
+    floor: str | None = None
     is_active: bool = True
 
 
 class RoomPatch(BaseModel):
     room_number: str | None = Field(default=None, min_length=1, max_length=30)
-    building: str | None = None
+    floor: str | None = None
     is_active: bool | None = None
 
 

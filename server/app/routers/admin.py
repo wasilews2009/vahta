@@ -86,7 +86,7 @@ def archive_user(user_id: int, db: Session = Depends(get_db)):
 
 @router.get("/rooms", response_model=list[RoomOut])
 def list_rooms(include_inactive: bool = False, db: Session = Depends(get_db)):
-    stmt = select(Room).order_by(Room.building, Room.room_number)
+    stmt = select(Room).order_by(Room.floor, Room.room_number)
     if not include_inactive:
         stmt = stmt.where(Room.is_active.is_(True))
     return list(db.scalars(stmt))

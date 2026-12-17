@@ -68,7 +68,11 @@ cd server && pytest -q
 2. Бібліотеки: **Adafruit PN532**, **U8g2**, **ArduinoJson** (7.x).
 3. Скопіюйте `firmware/vahta_terminal/config.example.h` → `config.h`, вкажіть Wi-Fi, адресу сервера,
    `DEVICE_KEY` (той самий, що у `VAHTA_DEVICE_KEYS`) і `DEVICE_ID`.
-4. DIP-перемикачі PN532: 1-OFF, 2-ON (SPI). Пінаут — у шапці скетча та в п. 2.2 ТЗ.
+4. DIP-перемикачі PN532: 1-OFF, 2-ON (SPI). Пінаут — у шапці скетча, в п. 2.2 ТЗ і на схемі нижче.
+
+   ![Схема підключення термінала](docs/img/wiring.png)
+
+   Векторна версія: [docs/img/wiring.svg](docs/img/wiring.svg).
 
 Термінал — «тонкий клієнт»: надсилає UID на `POST /api/scan` і показує відповідь `{status, line1, line2}`.
 Повторне зчитування тієї ж мітки ігнорується 2,5 с; Wi-Fi перепідключається автоматично; при втраті

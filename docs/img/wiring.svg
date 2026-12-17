@@ -1,0 +1,339 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1360" viewBox="0 0 1800 1360">
+<rect x="0" y="0" width="1800" height="1360" rx="0" fill="#f7f9fb" stroke="none" stroke-width="2"/>
+<text x="60" y="48" font-family="DejaVu Sans" font-size="30" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">Vahta — схема підключення термінала</text>
+<text x="60" y="86" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">ESP32 DevKit v1 (30 пінів)  ·  PN532 NFC (SPI)  ·  OLED SH1106 1.3&quot; (I2C)  ·  зумер  ·  2 світлодіоди</text>
+<rect x="640" y="200" width="260" height="700" rx="10" fill="#1d2b3a" stroke="none" stroke-width="2"/>
+<rect x="700" y="218" width="140" height="150" rx="4" fill="#b8c2cc" stroke="#8a96a3" stroke-width="2"/>
+<text x="770.0" y="270" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#2a3540" text-anchor="middle" dominant-baseline="middle">ESP-WROOM-32</text>
+<text x="770.0" y="300" font-family="DejaVu Sans" font-size="13" font-weight="normal" fill="#2a3540" text-anchor="middle" dominant-baseline="middle">(антена вгорі)</text>
+<text x="770.0" y="630" font-family="DejaVu Sans" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">ESP32</text>
+<text x="770.0" y="662" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#cfd8e0" text-anchor="middle" dominant-baseline="middle">DevKit v1</text>
+<rect x="735.0" y="892" width="70" height="36" rx="4" fill="#9aa5b1" stroke="#6b7682" stroke-width="2"/>
+<text x="770.0" y="946" font-family="DejaVu Sans" font-size="15" font-weight="normal" fill="#4a5a6a" text-anchor="middle" dominant-baseline="middle">micro-USB → 5 В (адаптер ≥ 1 А)</text>
+<circle cx="640" cy="260" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="260" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">EN</text>
+<circle cx="640" cy="300" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="300" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">VP</text>
+<circle cx="640" cy="340" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="340" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">VN</text>
+<circle cx="640" cy="380" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="380" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D34</text>
+<circle cx="640" cy="420" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="420" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D35</text>
+<circle cx="640" cy="460" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="460" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D32</text>
+<circle cx="640" cy="500" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="500" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D33</text>
+<circle cx="640" cy="540" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="656" y="540" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">D25</text>
+<circle cx="640" cy="580" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="656" y="580" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">D26</text>
+<circle cx="640" cy="620" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="656" y="620" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">D27</text>
+<circle cx="640" cy="660" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="660" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D14</text>
+<circle cx="640" cy="700" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="700" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D12</text>
+<circle cx="640" cy="740" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="656" y="740" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="start" dominant-baseline="middle">D13</text>
+<circle cx="640" cy="780" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="656" y="780" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">GND</text>
+<circle cx="640" cy="820" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="656" y="820" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">VIN</text>
+<circle cx="900" cy="260" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="260" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D23</text>
+<circle cx="900" cy="300" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="300" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D22</text>
+<circle cx="900" cy="340" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="340" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">TX0</text>
+<circle cx="900" cy="380" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="380" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">RX0</text>
+<circle cx="900" cy="420" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="420" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D21</text>
+<circle cx="900" cy="460" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="460" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D19</text>
+<circle cx="900" cy="500" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="500" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D18</text>
+<circle cx="900" cy="540" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="540" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">D5</text>
+<circle cx="900" cy="580" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="580" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">TX2</text>
+<circle cx="900" cy="620" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="620" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">RX2</text>
+<circle cx="900" cy="660" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="660" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">D4</text>
+<circle cx="900" cy="700" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="700" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">D2</text>
+<circle cx="900" cy="740" r="7" fill="#c9ced4" stroke="#888" stroke-width="1.5"/>
+<text x="884" y="740" font-family="DejaVu Sans Mono" font-size="15" font-weight="normal" fill="#7f8c99" text-anchor="end" dominant-baseline="middle">D15</text>
+<circle cx="900" cy="780" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="780" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">GND</text>
+<circle cx="900" cy="820" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="884" y="820" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">3V3</text>
+<line x1="640" y1="780" x2="594" y2="780" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="553.5" y="767" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="573.75" y="781" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="640" y1="820" x2="594" y2="820" stroke="#d6336c" stroke-width="4" stroke-linecap="round"/>
+<rect x="506.0" y="807" width="88.0" height="26" rx="13" fill="#d6336c" stroke="none" stroke-width="2"/>
+<text x="550.0" y="821" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">5V (VIN)</text>
+<line x1="900" y1="780" x2="946" y2="780" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="946" y="767" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="966.25" y="781" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="900" y1="820" x2="946" y2="820" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/>
+<rect x="946" y="807" width="40.5" height="26" rx="13" fill="#e67e22" stroke="none" stroke-width="2"/>
+<text x="966.25" y="821" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">3V3</text>
+<rect x="1040" y="110" width="290" height="150" rx="8" fill="#14365a" stroke="none" stroke-width="2"/>
+<rect x="1110" y="128" width="200" height="114" rx="3" fill="#06101c" stroke="#2c4a6a" stroke-width="2"/>
+<text x="1210.0" y="165" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" fill="#7fd3ff" text-anchor="middle" dominant-baseline="middle">Вахта</text>
+<text x="1210.0" y="195" font-family="DejaVu Sans Mono" font-size="12" font-weight="normal" fill="#7fd3ff" text-anchor="middle" dominant-baseline="middle">Прикладіть картку</text>
+<text x="1185.0" y="94" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1F3A5F" text-anchor="middle" dominant-baseline="middle">OLED SH1106 1.3&quot; · I2C · 0x3C</text>
+<circle cx="1040" cy="130" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1054" y="130" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">GND</text>
+<circle cx="1040" cy="160" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1054" y="160" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">VCC</text>
+<circle cx="1040" cy="190" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1054" y="190" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">SCL</text>
+<circle cx="1040" cy="220" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1054" y="220" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="start" dominant-baseline="middle">SDA</text>
+<rect x="1180" y="360" width="360" height="330" rx="10" fill="#c0392b" stroke="none" stroke-width="2"/>
+<rect x="1270" y="390" width="240" height="270" rx="12" fill="none" stroke="#f5c26b" stroke-width="3"/>
+<rect x="1286" y="406" width="208" height="238" rx="12" fill="none" stroke="#f5c26b" stroke-width="3"/>
+<rect x="1302" y="422" width="176" height="206" rx="12" fill="none" stroke="#f5c26b" stroke-width="3"/>
+<rect x="1318" y="438" width="144" height="174" rx="12" fill="none" stroke="#f5c26b" stroke-width="3"/>
+<text x="1375.0" y="515.0" font-family="DejaVu Sans" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">PN532</text>
+<text x="1375.0" y="545.0" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#ffe3dc" text-anchor="middle" dominant-baseline="middle">NFC 13,56 МГц</text>
+<text x="1360.0" y="342" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1F3A5F" text-anchor="middle" dominant-baseline="middle">PN532 NFC V3 · режим SPI</text>
+<rect x="1445" y="635" width="80" height="40" rx="4" fill="#2b2b2b" stroke="none" stroke-width="2"/>
+<text x="1485" y="645" font-family="DejaVu Sans" font-size="11" font-weight="normal" fill="#fff" text-anchor="middle" dominant-baseline="middle">DIP</text>
+<text x="1485" y="663" font-family="DejaVu Sans" font-size="10" font-weight="normal" fill="#ffd43b" text-anchor="middle" dominant-baseline="middle">1:OFF 2:ON</text>
+<circle cx="1180" cy="400" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="400" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">SCK</text>
+<circle cx="1180" cy="440" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="440" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">MISO</text>
+<circle cx="1180" cy="480" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="480" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">MOSI</text>
+<circle cx="1180" cy="520" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="520" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">SS</text>
+<circle cx="1180" cy="560" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="560" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">VCC</text>
+<circle cx="1180" cy="600" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="1194" y="600" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">GND</text>
+<rect x="250" y="300" width="200" height="140" rx="8" fill="#2d3436" stroke="none" stroke-width="2"/>
+<circle cx="320" cy="370" r="42" fill="#111" stroke="#555" stroke-width="3"/>
+<circle cx="320" cy="370" r="8" fill="#444" stroke="#666" stroke-width="1.5"/>
+<text x="350.0" y="284" font-family="DejaVu Sans" font-size="15" font-weight="bold" fill="#1F3A5F" text-anchor="middle" dominant-baseline="middle">Активний зумер</text>
+<circle cx="450" cy="330" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="436" y="330" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">I/O</text>
+<circle cx="450" cy="370" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="436" y="370" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">VCC</text>
+<circle cx="450" cy="410" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<text x="436" y="410" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="middle">GND</text>
+<rect x="450" y="569" width="70" height="22" rx="5" fill="#e9d8b4" stroke="#8a7346" stroke-width="1.5"/>
+<rect x="464" y="569" width="6" height="22" fill="#c0392b"/>
+<rect x="476" y="569" width="6" height="22" fill="#c0392b"/>
+<rect x="488" y="569" width="6" height="22" fill="#6b3e1e"/>
+<text x="485.0" y="606" font-family="DejaVu Sans" font-size="13" font-weight="normal" fill="#4a5a6a" text-anchor="middle" dominant-baseline="middle">220 Ом</text>
+<polygon points="396,564 396,596 368,580" fill="#2ecc71" stroke="#333" stroke-width="1.5"/>
+<line x1="366" y1="563" x2="366" y2="597" stroke="#333" stroke-width="3"/>
+<path d="M374,558 l9,-13 m0,0 l-7,2 m7,-2 l-1,7" stroke="#2ecc71" stroke-width="2" fill="none"/>
+<path d="M386,558 l9,-13 m0,0 l-7,2 m7,-2 l-1,7" stroke="#2ecc71" stroke-width="2" fill="none"/>
+<text x="382" y="614" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="middle" dominant-baseline="middle">Зелений LED</text>
+<text x="402" y="554" font-family="DejaVu Sans" font-size="11" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">анод +</text>
+<text x="362" y="554" font-family="DejaVu Sans" font-size="11" font-weight="normal" fill="#4a5a6a" text-anchor="end" dominant-baseline="middle">катод −</text>
+<rect x="450" y="709" width="70" height="22" rx="5" fill="#e9d8b4" stroke="#8a7346" stroke-width="1.5"/>
+<rect x="464" y="709" width="6" height="22" fill="#c0392b"/>
+<rect x="476" y="709" width="6" height="22" fill="#c0392b"/>
+<rect x="488" y="709" width="6" height="22" fill="#6b3e1e"/>
+<text x="485.0" y="746" font-family="DejaVu Sans" font-size="13" font-weight="normal" fill="#4a5a6a" text-anchor="middle" dominant-baseline="middle">220 Ом</text>
+<polygon points="396,704 396,736 368,720" fill="#e74c3c" stroke="#333" stroke-width="1.5"/>
+<line x1="366" y1="703" x2="366" y2="737" stroke="#333" stroke-width="3"/>
+<path d="M374,698 l9,-13 m0,0 l-7,2 m7,-2 l-1,7" stroke="#e74c3c" stroke-width="2" fill="none"/>
+<path d="M386,698 l9,-13 m0,0 l-7,2 m7,-2 l-1,7" stroke="#e74c3c" stroke-width="2" fill="none"/>
+<text x="382" y="754" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="middle" dominant-baseline="middle">Червоний LED</text>
+<text x="402" y="694" font-family="DejaVu Sans" font-size="11" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">анод +</text>
+<text x="362" y="694" font-family="DejaVu Sans" font-size="11" font-weight="normal" fill="#4a5a6a" text-anchor="end" dominant-baseline="middle">катод −</text>
+<path d="M900,260 L951,260 A9,9 0 0 1 969,260 L981,260 A9,9 0 0 1 999,260 L1120,260" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,260 L951,260 A9,9 0 0 1 969,260 L981,260 A9,9 0 0 1 999,260 L1120,260" stroke="#e8452c" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120,260 L1120,480" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120,260 L1120,480" stroke="#e8452c" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120,480 L1180,480" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1120,480 L1180,480" stroke="#e8452c" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,300 L960,300" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,300 L960,300" stroke="#27ae60" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960,300 L960,190" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960,300 L960,190" stroke="#27ae60" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960,190 L1040,190" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M960,190 L1040,190" stroke="#27ae60" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,420 L990,420" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,420 L990,420" stroke="#16a085" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M990,420 L990,220" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M990,420 L990,220" stroke="#16a085" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M990,220 L1040,220" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M990,220 L1040,220" stroke="#16a085" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,460 L1021,460 A9,9 0 0 1 1039,460 L1060,460" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,460 L1021,460 A9,9 0 0 1 1039,460 L1060,460" stroke="#2e86de" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060,460 L1060,440" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060,460 L1060,440" stroke="#2e86de" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060,440 L1111,440 A9,9 0 0 1 1129,440 L1180,440" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060,440 L1111,440 A9,9 0 0 1 1129,440 L1180,440" stroke="#2e86de" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,500 L1030,500" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,500 L1030,500" stroke="#f39c12" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1030,500 L1030,400" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1030,500 L1030,400" stroke="#f39c12" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1030,400 L1111,400 A9,9 0 0 1 1129,400 L1180,400" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1030,400 L1111,400 A9,9 0 0 1 1129,400 L1180,400" stroke="#f39c12" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,540 L1090,540" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M900,540 L1090,540" stroke="#8e44ad" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1090,540 L1090,520" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1090,540 L1090,520" stroke="#8e44ad" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1090,520 L1180,520" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1090,520 L1180,520" stroke="#8e44ad" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,540 L570,540" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,540 L570,540" stroke="#d35400" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,540 L570,330" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,540 L570,330" stroke="#d35400" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,330 L450,330" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,330 L450,330" stroke="#d35400" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,580 L520,580" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,580 L520,580" stroke="#2ecc71" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,620 L570,620" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,620 L570,620" stroke="#c0392b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,620 L570,720" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,620 L570,720" stroke="#c0392b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,720 L520,720" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570,720 L520,720" stroke="#c0392b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450,580 L396,580" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450,580 L396,580" stroke="#2ecc71" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450,720 L396,720" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450,720 L396,720" stroke="#c0392b" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="640" cy="540" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="640" cy="580" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="640" cy="620" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="640" cy="780" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="640" cy="820" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="260" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="300" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="420" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="460" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="500" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="540" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="780" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="900" cy="820" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="400" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="440" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="480" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="520" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="560" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1180" cy="600" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1040" cy="130" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1040" cy="160" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1040" cy="190" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="1040" cy="220" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="450" cy="330" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="450" cy="370" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<circle cx="450" cy="410" r="7" fill="#ffd43b" stroke="#6b5b00" stroke-width="1.5"/>
+<line x1="1040" y1="130" x2="994" y2="130" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="953.5" y="117" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="973.75" y="131" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="1040" y1="160" x2="994" y2="160" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/>
+<rect x="953.5" y="147" width="40.5" height="26" rx="13" fill="#e67e22" stroke="none" stroke-width="2"/>
+<text x="973.75" y="161" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">3V3</text>
+<line x1="1180" y1="560" x2="1134" y2="560" stroke="#d6336c" stroke-width="4" stroke-linecap="round"/>
+<rect x="1046.0" y="547" width="88.0" height="26" rx="13" fill="#d6336c" stroke="none" stroke-width="2"/>
+<text x="1090.0" y="561" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">5V (VIN)</text>
+<line x1="1180" y1="600" x2="1134" y2="600" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="1093.5" y="587" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="1113.75" y="601" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="450" y1="370" x2="496" y2="370" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/>
+<rect x="496" y="357" width="40.5" height="26" rx="13" fill="#e67e22" stroke="none" stroke-width="2"/>
+<text x="516.25" y="371" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">3V3</text>
+<line x1="450" y1="410" x2="496" y2="410" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="496" y="397" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="516.25" y="411" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="366" y1="580" x2="320" y2="580" stroke="#222" stroke-width="4"/>
+<line x1="320" y1="580" x2="274" y2="580" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="233.5" y="567" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="253.75" y="581" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<line x1="366" y1="720" x2="320" y2="720" stroke="#222" stroke-width="4"/>
+<line x1="320" y1="720" x2="274" y2="720" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<rect x="233.5" y="707" width="40.5" height="26" rx="13" fill="#222" stroke="none" stroke-width="2"/>
+<text x="253.75" y="721" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">GND</text>
+<text x="905" y="248" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#e8452c" text-anchor="start" dominant-baseline="middle">MOSI</text>
+<text x="905" y="288" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#27ae60" text-anchor="start" dominant-baseline="middle">SCL</text>
+<text x="905" y="408" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#16a085" text-anchor="start" dominant-baseline="middle">SDA</text>
+<text x="905" y="448" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#2e86de" text-anchor="start" dominant-baseline="middle">MISO</text>
+<text x="905" y="488" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#f39c12" text-anchor="start" dominant-baseline="middle">SCK</text>
+<text x="905" y="528" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#8e44ad" text-anchor="start" dominant-baseline="middle">SS</text>
+<text x="636" y="528" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#d35400" text-anchor="end" dominant-baseline="middle">зумер</text>
+<text x="636" y="568" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#2ecc71" text-anchor="end" dominant-baseline="middle">LED зел.</text>
+<text x="636" y="608" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#c0392b" text-anchor="end" dominant-baseline="middle">LED черв.</text>
+<rect x="40" y="1010" width="1110" height="300" rx="10" fill="#ffffff" stroke="#d5dde5" stroke-width="1.5"/>
+<text x="60" y="1036" font-family="DejaVu Sans" font-size="19" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">Таблиця з&#x27;єднань</text>
+<text x="60" y="1066" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#6b7a89" text-anchor="start" dominant-baseline="middle">Компонент</text>
+<text x="230" y="1066" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#6b7a89" text-anchor="start" dominant-baseline="middle">Пін модуля</text>
+<text x="440" y="1066" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#6b7a89" text-anchor="start" dominant-baseline="middle">Пін ESP32</text>
+<text x="680" y="1066" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#6b7a89" text-anchor="start" dominant-baseline="middle">Примітка</text>
+<rect x="48" y="1084" width="6" height="12" fill="#f39c12"/>
+<text x="60" y="1090" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">PN532</text>
+<text x="230" y="1090" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">SCK</text>
+<text x="440" y="1090" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 18</text>
+<text x="680" y="1090" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">SPI тактування</text>
+<rect x="48" y="1106" width="6" height="12" fill="#2e86de"/>
+<text x="60" y="1112" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">PN532</text>
+<text x="230" y="1112" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">MISO</text>
+<text x="440" y="1112" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 19</text>
+<text x="680" y="1112" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">SPI дані → ESP</text>
+<rect x="48" y="1128" width="6" height="12" fill="#e8452c"/>
+<text x="60" y="1134" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">PN532</text>
+<text x="230" y="1134" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">MOSI</text>
+<text x="440" y="1134" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 23</text>
+<text x="680" y="1134" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">SPI дані → PN532</text>
+<rect x="48" y="1150" width="6" height="12" fill="#8e44ad"/>
+<text x="60" y="1156" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">PN532</text>
+<text x="230" y="1156" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">SS (SDA/NSS)</text>
+<text x="440" y="1156" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 5</text>
+<text x="680" y="1156" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">вибір чипа</text>
+<rect x="48" y="1172" width="6" height="12" fill="#d6336c"/>
+<text x="60" y="1178" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">PN532</text>
+<text x="230" y="1178" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">VCC / GND</text>
+<text x="440" y="1178" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">VIN (5 В) / GND</text>
+<text x="680" y="1178" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle"></text>
+<rect x="48" y="1194" width="6" height="12" fill="#16a085"/>
+<text x="60" y="1200" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">OLED</text>
+<text x="230" y="1200" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">SDA / SCL</text>
+<text x="440" y="1200" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 21 / GPIO 22</text>
+<text x="680" y="1200" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">I2C, адреса 0x3C</text>
+<rect x="48" y="1216" width="6" height="12" fill="#e67e22"/>
+<text x="60" y="1222" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">OLED</text>
+<text x="230" y="1222" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">VCC / GND</text>
+<text x="440" y="1222" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">3V3 / GND</text>
+<text x="680" y="1222" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">лише 3,3 В</text>
+<rect x="48" y="1238" width="6" height="12" fill="#d35400"/>
+<text x="60" y="1244" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">Зумер</text>
+<text x="230" y="1244" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">I/O · VCC · GND</text>
+<text x="440" y="1244" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 25 · 3V3 · GND</text>
+<text x="680" y="1244" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">HIGH = звук</text>
+<rect x="48" y="1260" width="6" height="12" fill="#2ecc71"/>
+<text x="60" y="1266" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">LED зелений</text>
+<text x="230" y="1266" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">анод через 220 Ом</text>
+<text x="440" y="1266" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 26</text>
+<text x="680" y="1266" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">катод → GND</text>
+<rect x="48" y="1282" width="6" height="12" fill="#c0392b"/>
+<text x="60" y="1288" font-family="DejaVu Sans" font-size="14" font-weight="bold" fill="#1b2430" text-anchor="start" dominant-baseline="middle">LED червоний</text>
+<text x="230" y="1288" font-family="DejaVu Sans Mono" font-size="14" font-weight="normal" fill="#1b2430" text-anchor="start" dominant-baseline="middle">анод через 220 Ом</text>
+<text x="440" y="1288" font-family="DejaVu Sans Mono" font-size="14" font-weight="bold" fill="#1F3A5F" text-anchor="start" dominant-baseline="middle">GPIO 27</text>
+<text x="680" y="1288" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#4a5a6a" text-anchor="start" dominant-baseline="middle">катод → GND</text>
+<rect x="1180" y="1010" width="580" height="300" rx="10" fill="#fff8e6" stroke="#f0d79a" stroke-width="1.5"/>
+<text x="1200" y="1036" font-family="DejaVu Sans" font-size="19" font-weight="bold" fill="#8a5a00" text-anchor="start" dominant-baseline="middle">Важливо</text>
+<text x="1200" y="1068" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• Усі GND з&#x27;єднати разом (спільна земля).</text>
+<text x="1200" y="1091" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• PN532: перемикачі DIP 1 = OFF, 2 = ON (режим SPI).</text>
+<text x="1200" y="1114" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• PN532 живиться від VIN (5 В з USB). Сигнали SPI 3,3 В</text>
+<text x="1216" y="1137" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">— рівнів не узгоджувати.</text>
+<text x="1200" y="1160" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• OLED — тільки 3V3. Порядок VCC/GND на платах</text>
+<text x="1216" y="1183" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">різний: звіряйтеся з написами на модулі.</text>
+<text x="1200" y="1206" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• LED: довга ніжка (анод) → резистор → GPIO,</text>
+<text x="1216" y="1229" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">коротка (катод) → GND.</text>
+<text x="1200" y="1252" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• Позначки 5V / 3V3 / GND — це з&#x27;єднання з</text>
+<text x="1216" y="1275" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">однойменними пінами ESP32.</text>
+<text x="1200" y="1298" font-family="DejaVu Sans" font-size="14" font-weight="normal" fill="#3d3420" text-anchor="start" dominant-baseline="middle">• Піни взято з firmware/vahta_terminal.ino.</text>
+</svg>

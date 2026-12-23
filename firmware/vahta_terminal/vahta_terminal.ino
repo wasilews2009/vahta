@@ -40,7 +40,8 @@
 const uint32_t DEBOUNCE_MS        = 2500;   // захист від повторного зчитування (п. 6)
 const uint32_t RESULT_SHOW_MS     = 3000;   // скільки тримати результат на екрані
 const uint32_t HEALTH_INTERVAL_MS = 10000;  // пінг сервера для онлайн-статусу
-const uint32_t WIFI_RETRY_MS      = 5000;
+const uint32_t WIFI_RETRY_MS      = 20000;  // повна спроба: асоціація + DHCP у завантаженій мережі
+const uint32_t INET_CHECK_MS      = 60000;  // як часто перевіряти, чи є інтернет, коли сервер мовчить
 const uint16_t HTTP_TIMEOUT_MS    = 6000;   // із запасом на TLS-рукостискання до сервера в інтернеті
 
 Adafruit_PN532 nfc(PIN_PN532_SCK, PIN_PN532_MISO, PIN_PN532_MOSI, PIN_PN532_SS);
@@ -53,6 +54,13 @@ uint32_t lastHealthAt   = 0;
 uint32_t lastWifiTry    = 0;
 bool     serverOnline   = false;
 bool     idleDrawn      = false;
+
+// Діагностика: причина показується на екрані й у Serial Monitor (115200)
+volatile uint8_t wifiReason     = 0;      // код останнього відключення (пишеться із задачі Wi-Fi)
+volatile bool    wifiAssociated = false;  // точка прийняла, але IP-адреси ще може не бути
+bool     wifiWasUp      = false;
+String   serverReason   = "Перевірка...";
+uint32_t lastInetAt     = 0;
 
 // ---------- Індикація ----------
 
@@ -89,12 +97,31 @@ void showScreen(const String &line1, const String &line2, const String &footer =
   oled.sendBuffer();
 }
 
+String wifiReasonText() {
+  if (wifiAssociated) return "Немає IP-адреси";
+  switch (wifiReason) {
+    case 0:
+      return "Підключення...";
+    case WIFI_REASON_NO_AP_FOUND:
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD:
+    case WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD:
+      return "Мережу не знайдено";
+    case WIFI_REASON_AUTH_FAIL:
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+      return "Перевірте пароль";
+    default:
+      return "Відмова, код " + String((int)wifiReason);
+  }
+}
+
 void showIdle() {
   if (WiFi.status() != WL_CONNECTED) {
-    showScreen("Немає Wi-Fi", "Підключення...", DEVICE_ID);
+    showScreen("Немає Wi-Fi", wifiReasonText(), WIFI_SSID);
     leds(false, true);
   } else if (!serverOnline) {
-    showScreen("Сервер недоступний", "Ручний режим на ПК", WiFi.localIP().toString());
+    showScreen("Сервер недоступний", serverReason, "Ручний режим на ПК");
     leds(false, true);
   } else {
     showScreen("Прикладіть", "перепустку або ключ", DEVICE_ID);
@@ -118,28 +145,108 @@ void indicate(const String &status) {
 
 // ---------- Мережа ----------
 
+void onWifiEvent(arduino_event_id_t event, arduino_event_info_t info) {
+  if (event == ARDUINO_EVENT_WIFI_STA_CONNECTED) {
+    wifiAssociated = true;
+  } else if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+    wifiAssociated = false;
+    uint8_t reason = info.wifi_sta_disconnected.reason;
+    if (reason != WIFI_REASON_ASSOC_LEAVE) wifiReason = reason;  // LEAVE — це наш власний disconnect()
+  }
+}
+
+// Друкує в Serial мережі, які бачить термінал (ESP32 працює лише на 2,4 ГГц).
+void printNetworks() {
+  int n = WiFi.scanNetworks();
+  Serial.printf("Шукаю \"%s\". Видно мереж: %d\n", WIFI_SSID, n);
+  for (int i = 0; i < n; i++) {
+    Serial.printf("  \"%s\"  %d dBm%s\n", WiFi.SSID(i).c_str(), (int)WiFi.RSSI(i),
+                  WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "  відкрита" : "");
+  }
+  WiFi.scanDelete();
+}
+
 void ensureWifi() {
-  if (WiFi.status() == WL_CONNECTED) return;
+  bool up = WiFi.status() == WL_CONNECTED;
+  if (up != wifiWasUp) {
+    wifiWasUp = up;
+    serverOnline = false;
+    serverReason = "Перевірка...";
+    idleDrawn = false;           // інакше після підключення лишався б напис «Немає Wi-Fi»
+    lastHealthAt = 0;            // перевірити сервер одразу
+    lastInetAt = 0;
+    lastWifiTry = millis();
+    if (up) {
+      wifiReason = 0;
+      Serial.printf("Wi-Fi підключено: IP %s, MAC %s, %d dBm\n", WiFi.localIP().toString().c_str(),
+                    WiFi.macAddress().c_str(), (int)WiFi.RSSI());
+    } else {
+      Serial.println("Wi-Fi втрачено");
+    }
+  }
+  if (up) return;
+
+  static String shown;
+  String reason = wifiReasonText();
+  if (reason != shown) {
+    shown = reason;
+    idleDrawn = false;
+    Serial.printf("Немає Wi-Fi: %s (код %d)\n", reason.c_str(), (int)wifiReason);
+  }
+
   if (millis() - lastWifiTry < WIFI_RETRY_MS) return;
-  lastWifiTry = millis();
-  serverOnline = false;
-  idleDrawn = false;
   WiFi.disconnect();
+  if (wifiReason == WIFI_REASON_NO_AP_FOUND) printNetworks();
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  lastWifiTry = millis();
+}
+
+// Чи випускає мережа в інтернет. Адреса Google віддає порожню відповідь 204; сторінка входу
+// у Wi-Fi підміняє її своєю.
+bool internetOpen() {
+  HTTPClient http;
+  http.setTimeout(HTTP_TIMEOUT_MS);
+  http.begin("http://connectivitycheck.gstatic.com/generate_204");
+  int code = http.GET();
+  http.end();
+  Serial.printf("Перевірка інтернету: код %d\n", code);
+  return code == 204;
+}
+
+void setServerReason(const String &reason) {
+  if (reason != serverReason) idleDrawn = false;
+  serverReason = reason;
 }
 
 void checkHealth() {
   if (WiFi.status() != WL_CONNECTED) return;
   if (millis() - lastHealthAt < HEALTH_INTERVAL_MS && lastHealthAt != 0) return;
-  lastHealthAt = millis();
   HTTPClient http;
   http.setTimeout(HTTP_TIMEOUT_MS);
   http.begin(String(SERVER_URL) + "/api/health");
   http.addHeader("X-Device-Id", DEVICE_ID);
-  bool ok = http.GET() == 200;
+  int code = http.GET();
+  // Сторінка входу у Wi-Fi теж може відповісти 200, тому перевіряємо й вміст
+  bool ok = code == 200 && http.getString().indexOf("\"status\"") >= 0;
   http.end();
-  if (ok != serverOnline) idleDrawn = false;
+  if (ok != serverOnline) {
+    idleDrawn = false;
+    if (ok) Serial.println("Сервер на зв'язку");
+  }
   serverOnline = ok;
+  if (!ok) {
+    Serial.printf("Сервер %s не відповів як слід: код %d\n", SERVER_URL, code);
+    if (lastInetAt == 0 || millis() - lastInetAt >= INET_CHECK_MS) {
+      bool open = internetOpen();
+      lastInetAt = millis();
+      if (!open) setServerReason("Wi-Fi без інтернету");
+      else if (code > 0) setServerReason("Код відповіді " + String(code));
+      else setServerReason("Немає з'єднання");
+    }
+  } else {
+    lastInetAt = 0;
+  }
+  lastHealthAt = millis();
 }
 
 bool sendScan(const String &uid, String &status, String &line1, String &line2) {
@@ -158,6 +265,7 @@ bool sendScan(const String &uid, String &status, String &line1, String &line2) {
 
   int code = http.POST(body);
   if (code != 200) {
+    Serial.printf("Скан не прийнято: код %d\n", code);
     http.end();
     if (code == 401) { status = "error"; line1 = "Невірний ключ"; line2 = "термінала"; return true; }
     return false;
@@ -207,6 +315,7 @@ void setup() {
   }
   nfc.SAMConfig();
 
+  WiFi.onEvent(onWifiEvent);
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
